@@ -1,4 +1,5 @@
 import { tick, clearTick, domReady, windowReady, executeScripts } from 'loader';
+import { plural } from './core/l10n';
 
 export const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 
@@ -339,6 +340,22 @@ export function formatDuration(time) {
 	values.push(seconds.toString().padStart(2, '0'));
 
 	return values.join(':');
+}
+
+export function formatHumanDuration(totalSeconds) {
+	const hours = Math.floor(totalSeconds / 3600);
+	const minutes = Math.floor(totalSeconds % 3600 / 60);
+	const seconds = totalSeconds % 60;
+	const parts = [];
+	// l10n-set context="duration"
+	if (hours)
+		parts.push(plural(hours, { one: '# час', few: '# часа', other: '# часов' }));
+	if (minutes)
+		parts.push(plural(minutes, { one: '# минута', few: '# минуты', other: '# минут' }));
+	if (seconds || !parts.length)
+		parts.push(plural(seconds, { one: '# секунда', few: '# секунды', other: '# секунд' }));
+	// l10n-reset
+	return parts.join(' ');
 }
 
 export { windowReady, tick, clearTick, domReady } from 'loader';

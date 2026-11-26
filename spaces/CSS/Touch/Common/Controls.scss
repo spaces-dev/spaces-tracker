@@ -306,6 +306,12 @@
 		transition: background 0.5s ease;
 }
 
+.form-toggle__wrap {
+	&--is-readonly {
+		opacity: 0.5;
+	}
+}
+
 .form-toggle__wrap_off{
 	-webkit-box-shadow: $form-toggle-off-shadow;
 	   -moz-box-shadow: $form-toggle-off-shadow;

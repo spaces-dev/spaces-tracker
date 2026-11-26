@@ -19,6 +19,7 @@
 @forward "Base/SitePage";
 @forward "Base/Layout";
 @forward "Base/Header";
+@forward "Base/SiteLogo";
 @forward "Base/AjaxLoader";
 @forward "Base/Footer";
 @forward "Base/LocationBar";
@@ -340,6 +341,84 @@ a.light_service_link, a.lsl, .lit{
 
 .spo_text{
 	margin-top: 5px;
+}
+
+.hidden-text {
+	position: relative;
+	display: inline-block;
+	max-width: 100%;
+
+	&:not(.hidden-text--open) {
+		-webkit-clip-path: inset(0 round 0.25em);
+		clip-path: inset(0 round 0.25em);
+		color: transparent;
+		cursor: pointer;
+		user-select: none;
+
+		* {
+			opacity: 0;
+			pointer-events: none;
+		}
+
+		&::before,
+		&::after {
+			content: '';
+			position: absolute;
+			top: -6em;
+			right: -6em;
+			bottom: -6em;
+			left: -6em;
+			background-color: $default-text-color;
+			-webkit-mask-image: url(/i/svg/spoiler/dust_large.svg);
+			mask-image: url(/i/svg/spoiler/dust_large.svg);
+			-webkit-mask-size: 6em 6em;
+			mask-size: 6em 6em;
+			animation: hidden-text-drift-large 7s linear infinite;
+		}
+
+		&::after {
+			top: -4em;
+			right: -4em;
+			bottom: -4em;
+			left: -4em;
+			-webkit-mask-image: url(/i/svg/spoiler/dust_small.svg);
+			mask-image: url(/i/svg/spoiler/dust_small.svg);
+			-webkit-mask-size: 4em 4em;
+			mask-size: 4em 4em;
+			animation:
+				hidden-text-drift-small 4.5s linear infinite,
+				hidden-text-twinkle 1.6s ease-in-out infinite alternate;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			&::before,
+			&::after {
+				animation: none;
+			}
+		}
+	}
+}
+
+@keyframes hidden-text-drift-large {
+	to {
+		transform: translate(6em, 6em);
+	}
+}
+
+@keyframes hidden-text-drift-small {
+	to {
+		transform: translate(-4em, 4em);
+	}
+}
+
+@keyframes hidden-text-twinkle {
+	from {
+		opacity: 0.35;
+	}
+
+	to {
+		opacity: 0.9;
+	}
 }
 
 @if ($PC) {

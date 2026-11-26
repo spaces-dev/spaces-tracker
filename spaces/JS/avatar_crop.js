@@ -183,9 +183,10 @@ var AvatarCrop = {
 		//		value = 0;
 		//	}
 			
-			Spaces.api("anketa.photoAreaEdit", {
+			Spaces.api(params.areaApi || "anketa.photoAreaEdit", {
 				CK: null,
-				Pa: value
+				Pa: value,
+				...params.areaApiParams
 			}, function (res) {
 				if (res.code != 0)
 					Spaces.showApiError(res);

@@ -65,12 +65,35 @@ const AVATAR_CONFIG = {
 			dir: 0,
 		}
 	},
+
+	// Аватарка AI-бота
+	[Spaces.TYPES.AI_BOT]: {
+		api: {
+			edit: "chat.aiBots.avatarEdit",
+			remove: "chat.aiBots.avatarDelete",
+			area: "chat.aiBots.avatarAreaEdit",
+			preview: "chat.aiBots.avatarPreview"
+		},
+		params: {
+			owner: "Bot_id",
+			photo: "Photo",
+			curPhoto: "avatar",
+			defPhoto: "default_avatar",
+			uplPhoto: "upload_avatar"
+		},
+		selectorParams: {
+			avatar: 'picker'
+		}
+	},
 };
 
 function initAvatarPicker(pickerWidget) {
 	const ownerId = pickerWidget.data('ownerId');
 	const ownerType = pickerWidget.data('ownerType');
 	const config = AVATAR_CONFIG[ownerType];
+	const editApi = ownerId ? config.api.edit : config.api.preview;
+	const areaApi = ownerId ? config.api.area : config.api.preview;
+	const areaInput = pickerWidget.find('.js-avatar_picker__area');
 	let editorWidnow;
 	let generatorWindow;
 	let lastAvatarSelect = 0;
@@ -115,6 +138,12 @@ function initAvatarPicker(pickerWidget) {
 		img.srcset = src2x ? `${src}, ${src2x} 1.5x` : '';
 	};
 
+	const getAreaApiParams = () => {
+		if (!ownerId)
+			return { [config.params.photo]: pickerWidget.data('fileId') };
+		return config.api.area ? { [config.params.owner]: ownerId } : {};
+	};
+
 	const updateFormField = (fileType, fileId) => {
 		const formWidget = pickerWidget.parents('.js-file_select_fw');
 		if (!formWidget.length)
@@ -124,7 +153,7 @@ function initAvatarPicker(pickerWidget) {
 	};
 
 	const selectAvatar = async (fileId) => {
-		const apiMethod = fileId ? config.api.edit : config.api.remove;
+		const apiMethod = fileId ? editApi : config.api.remove;
 		const apiData = {
 			[config.params.owner]: ownerId,
 			[config.params.photo]: fileId,
@@ -151,6 +180,7 @@ function initAvatarPicker(pickerWidget) {
 			fileId: fileId,
 			photoArea: '',
 		});
+		areaInput.val('');
 
 		const pickerPreviewSrc = fileId ? response[config.params.curPhoto] : response[config.params.uplPhoto];
 		const pickerPreviewSrc2x = fileId ? response[`${config.params.curPhoto}_2x`] : response[`${config.params.uplPhoto}_2x`];
@@ -199,6 +229,15 @@ function initAvatarPicker(pickerWidget) {
 		...config.selectorParams
 	});
 
+	if (button.length) {
+		// Popper открывает селектор под кликнутым элементом, а под картинкой стоит кнопка
+		preview.on('click', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			button[0].click();
+		});
+	}
+
 	pickerWidget.on('onNewAttach', (_e, data) => {
 		selectAvatar(data.file.nid);
 		return false;
@@ -219,6 +258,11 @@ function initAvatarPicker(pickerWidget) {
 
 		const opener = getNearestPopper(this).opener();
 		const link = $(this);
+		if (!pickerWidget.data("preview"))
+			await selectAvatar(pickerWidget.data("fileId"));
+		if (!pickerWidget.data("preview"))
+			return;
+
 		link.addClass('disabled').find('.js-ico').addClass('ico_spinner');
 
 		const { default: AvatarCrop } = await import("../../avatar_crop");
@@ -239,8 +283,11 @@ function initAvatarPicker(pickerWidget) {
 				image_2x: pickerWidget.data("preview2x"),
 				area: pickerWidget.data("photoArea"),
 				rotate: pickerWidget.data("rotate"),
+				areaApi,
+				areaApiParams: getAreaApiParams(),
 				onAvatarCrop(src, src2x, area) {
 					pickerWidget.data("photoArea", area);
+					areaInput.val(area);
 					setAvatarLoading(true);
 					updateImageSrc(preview.find('.js-preview')[0], src, src2x);
 					for (const img of getOtherAvatarImages())

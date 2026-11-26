@@ -192,6 +192,10 @@ $('body').on('click', '.js-replace_link', function (e) {
 // Спойлеры делегированные
 .on('click', '.js-spolier', function () {
 	return Spoilers.click(this);
+})
+
+.on('click', '.js-hidden_text', function () {
+	$(this).addClass('hidden-text--open');
 });
 
 // FIXME

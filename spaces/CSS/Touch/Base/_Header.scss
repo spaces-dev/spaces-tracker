@@ -42,15 +42,6 @@ body {
 		min-width: 0;
 	}
 
-	&__logo-text {
-		font-size: 1.375em;
-		font-weight: 700;
-	}
-
-	&__logo-accent {
-		color: #b8faff
-	}
-
 	&__items {
 		display: flex;
 		grid-column: 1;

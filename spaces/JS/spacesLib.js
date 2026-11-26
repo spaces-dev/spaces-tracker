@@ -42,7 +42,8 @@ export const TYPES = {
 	VIDEO:				25,
 	COMM_DIARY_TOPIC:	49,
 	MAIL_TALK:			79,
-	EXTERNAL_VIDEO:		82
+	EXTERNAL_VIDEO:		82,
+	AI_BOT:				112
 };
 
 export const FILE_TYPE_TO_DIR_TYPE = {

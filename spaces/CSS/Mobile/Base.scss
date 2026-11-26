@@ -1067,6 +1067,12 @@ i.i{
 	}
 }
 
+.hidden-text {
+	color: $disabled-text-color;
+	background-color: $disabled-text-color;
+	border-radius: 3px;
+	text-decoration: none;
+}
 
 .mb0 {
 	margin-bottom:0 !important;

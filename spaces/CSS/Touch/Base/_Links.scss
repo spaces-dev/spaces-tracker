@@ -146,6 +146,11 @@ button::-moz-focus-inner{padding:0;border:0}
 		border-radius: 3px;
 	}
 
+	&--ellipsis {
+		white-space: nowrap !important;
+		text-overflow: ellipsis;
+	}
+
 	&--short {
 		padding: 10px 15px;
 
@@ -238,6 +243,10 @@ button.list-link {
 
 .list-link__right-space{
 	padding-right: 45px !important;
+
+	&.list-link__right-space_wide {
+		padding-right: 91px !important;
+	}
 }
 
 .list-link_btn{
@@ -368,6 +377,12 @@ a:active .list-link__cnt {
 
 .list-link_with_button {
 	padding-right: 60px !important;
+}
+
+.list-link--with-top-button {
+	.list-link__name {
+		padding-right: 45px;
+	}
 }
 
 .links-group .list-link:active{

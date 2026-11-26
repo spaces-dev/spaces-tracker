@@ -985,6 +985,17 @@ form{
 
 .btn-tools_centered-indent {
 	right: 15px;
+
+	&.btn-tools_centered-before-more {
+		right: 42px;
+	}
+}
+
+.btn-tools--top {
+	position: absolute;
+	top: 11px;
+	right: 15px;
+	z-index: 100;
 }
 
 button.transpar,

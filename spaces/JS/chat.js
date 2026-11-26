@@ -2,6 +2,7 @@ import require from 'require';
 import module from 'module';
 import $ from './jquery';
 import * as pushstream from './core/lp';
+import Device from './device';
 import {Spaces, Codes} from './spacesLib';
 import page_loader from './ajaxify';
 import notifications, { EVENT_TYPE } from './notifications';
@@ -11,9 +12,12 @@ import { html_wrap, ge } from './utils';
 import { L, plural } from './core/l10n';
 import { closeAllPoppers, getNearestPopper, getPopperById, hasOpenPoppers } from './widgets/popper';
 import { isFullyVisibleOnScreen, waitTransitionEnd } from './utils/dom';
+import { useKeyboardOpen } from './utils/useKeyboardOpen';
 import { showToast } from './widgets/toaster';
+import { addLoadingObject, finishLoadingObjects } from './widgets/mentions';
 
 let focusIntersectionObserver;
+let removeKeyboardOpenListener;
 
 var CHAT_REFRESH_INTERVAL = 30 * 1000;
 var tpl = {
@@ -237,6 +241,16 @@ var Chat = {
 		$('#main').on('focuswindow', function () {
 			new_messages_cnt = 0;
 		});
+
+		if (Device.type == 'touch') {
+			removeKeyboardOpenListener = useKeyboardOpen(() => {
+				if (document.activeElement?.id != 'text')
+					return;
+
+				const formTop = document.getElementById('chat_msg_form').getBoundingClientRect().top;
+				window.scrollBy({ top: formTop - window.visualViewport.offsetTop - 15, behavior: 'smooth' });
+			});
+		}
 
 		$('#main').on('message:focus', '.js-message', function (e) {
 			Chat.focusMessage(this);
@@ -511,6 +525,11 @@ var Chat = {
 			focusIntersectionObserver.disconnect();
 			focusIntersectionObserver = undefined;
 		}
+
+		if (removeKeyboardOpenListener) {
+			removeKeyboardOpenListener();
+			removeKeyboardOpenListener = undefined;
+		}
 	},
 	getMessages: function (data, callback, opts) {
 		var self = this;
@@ -666,12 +685,16 @@ var Chat = {
 	
 	// Очередь сообщений
 	getMessageDelayed: function (data) {
-		var self = this;
 		messages_queue.ids.push(data.id);
+		addLoadingObject(data.id);
 		
 		if (data.pag)
 			messages_queue.pag = true;
 		
+		this.loadQueuedMessages();
+	},
+	loadQueuedMessages: function () {
+		var self = this;
 		if (!messages_queue.request && messages_queue.ids.length > 0) {
 			// Получаем текущую очередь сообщений
 			var messages = messages_queue.ids;
@@ -696,6 +719,7 @@ var Chat = {
 							++cnt;
 					}
 					self.cutMessages();
+					finishLoadingObjects(messages);
 					
 					if (cnt) {
 						new_messages_cnt += cnt;
@@ -707,9 +731,12 @@ var Chat = {
 					// Обновляем пагинацию
 					if (pag)
 						Spaces.view.pageNav.replace(res.pagination || '');
+					
+					self.loadQueuedMessages();
 				} else {
 					console.error("[getMessageDelayed] " + Spaces.apiError(res))
 					// Обновим сразу все сообщения при ошибке
+					finishLoadingObjects(messages.concat(messages_queue.ids));
 					self.resetMsgQueue(true);
 					Chat.getMessages($.extend(self.getApiExtra(), {Op: 0}));
 				}
@@ -718,6 +745,7 @@ var Chat = {
 				onError: function (err) {
 					console.error("[getMessageDelayed] " + err);
 					// Обновим сразу все сообщения при ошибке
+					finishLoadingObjects(messages.concat(messages_queue.ids));
 					self.resetMsgQueue(true);
 					Chat.getMessages($.extend(self.getApiExtra(), {Op: 0}));
 				}

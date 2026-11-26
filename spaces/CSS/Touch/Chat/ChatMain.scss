@@ -30,6 +30,215 @@
 	background: $content-bg;
 }
 
+.bot-status {
+	color: $secondary-text-color;
+
+	&--expandable {
+		cursor: pointer;
+	}
+
+	&__timer {
+		margin-left: 0.4em;
+	}
+
+	&__steps {
+		margin: 6px 0 0;
+		padding: 0;
+		color: $secondary-text-color;
+		list-style: none;
+	}
+}
+
+.bot-action {
+	margin-top: 8px;
+}
+
+.bot-card {
+	margin-top: 8px;
+
+	&__title {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 6px;
+	}
+
+	&__changes {
+		margin: 6px 0 0;
+		padding-left: 18px;
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-top: 8px;
+	}
+}
+
+.bot-command-highlight {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	overflow: hidden;
+	pointer-events: none;
+	color: transparent;
+	background: transparent;
+	border-color: transparent;
+	box-shadow: none;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+
+	&__token {
+		border-radius: 3px;
+		background: $chat-bot-command-highlight-bg;
+		box-shadow: 0 0 0 1px $chat-bot-command-highlight-bg;
+	}
+}
+
+.bot-command-link {
+	padding: 0 4px;
+	line-height: 1.6;
+	border: 1px solid $chat-bot-command-badge-accent-border-color;
+	border-radius: 4px;
+	background: $chat-bot-command-badge-accent-bg;
+
+	@media (hover: hover) {
+		&:hover {
+			background: $chat-bot-command-link-hover-bg;
+		}
+	}
+
+	&:active {
+		background: $chat-bot-command-link-active-bg;
+	}
+}
+
+.bot-commands {
+	max-height: 300px;
+	overflow-y: auto;
+	scrollbar-width: thin;
+	scrollbar-color: $scrollbar-bg transparent;
+
+	&::-webkit-scrollbar {
+		width: 5px;
+	}
+
+	&::-webkit-scrollbar-thumb {
+		border-radius: 3px;
+		background: $scrollbar-bg;
+	}
+
+	&::-webkit-scrollbar-track {
+		background: transparent;
+	}
+}
+
+.bot-command-icon {
+	&__ink {
+		fill: $chat-bot-command-icon-ink;
+	}
+
+	&__accent {
+		fill: $chat-bot-command-icon-accent;
+	}
+
+	&__highlight {
+		fill: $chat-bot-command-icon-highlight;
+	}
+
+	&--large {
+		width: 32px;
+		height: 32px;
+	}
+}
+
+.bot-skill-icon {
+	display: flex;
+	margin-bottom: 8px;
+}
+
+.bot-skill-test {
+	margin-top: 8px;
+
+	&__answer {
+		white-space: pre-wrap;
+		overflow-wrap: break-word;
+	}
+}
+
+.bot-command-row {
+	&__title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 6px;
+	}
+}
+
+.bot-command {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 10px;
+	border-bottom: 1px solid $separator-color;
+	color: $default-text-color;
+	background: $content-bg;
+	cursor: pointer;
+
+	&__avatar {
+		flex-shrink: 0;
+		width: 40px;
+		height: 40px;
+		overflow: hidden;
+
+		img {
+			width: 40px;
+			height: 40px;
+		}
+	}
+
+	&__body {
+		min-width: 0;
+	}
+
+	&__description {
+		color: $secondary-text-color;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	&__title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 6px;
+	}
+
+	&__badge {
+		padding: 2px 7px;
+		border: 1px solid $chat-bot-command-badge-border-color;
+		border-radius: 999px;
+		font-size: 0.75em;
+		font-weight: bold;
+		line-height: 1;
+		color: $secondary-text-color;
+		background: $chat-bot-command-badge-bg;
+
+		&--accent {
+			border-color: $chat-bot-command-badge-accent-border-color;
+			color: $accent-blue-color;
+			background: $chat-bot-command-badge-accent-bg;
+		}
+	}
+
+	&--active {
+		background: $default-hover-bg;
+	}
+}
+
 .message {
 	position: relative;
 	scroll-margin: 100px;

@@ -6,7 +6,7 @@ import { waitTransitionEnd } from '../utils/dom';
 import pageLoader from '../ajaxify';
 import { getVisibleUnreadReactionsCount, isReactionsVisible } from '../widgets/reactions';
 import { getPageHeaderOffset, scrollIntoViewIfNotVisible } from "../utils/scroll";
-import { getVisibleUnreadMentionsCount, isMentionsVisible } from "./mentions";
+import { getVisibleUnreadMentionsCount, isMentionsVisible, waitForObject } from "./mentions";
 
 const EVENT_TYPES = {
 	reactions: {
@@ -65,13 +65,15 @@ const EVENT_TYPES = {
 			if (message.objectType != objectType)
 				return;
 
-			let count = message.newMentionsCnt;
-			if (message.act == pushstream.TYPES.USER_MENTION_ADD && message.userId != Spaces.params.nid) {
-				if (isMentionsVisible(message.objectType, message.objectId))
-					count = Math.max(0, count - 1);
+			const count = message.newMentionsCnt;
+			if (message.act != pushstream.TYPES.USER_MENTION_ADD || message.userId == Spaces.params.nid) {
+				updateCounter(count);
+				return;
 			}
 
-			updateCounter(count);
+			waitForObject(message.objectId).then(() => {
+				updateCounter(isMentionsVisible(message.objectType, message.objectId) ? Math.max(0, count - 1) : count);
+			});
 		}
 	}
 };

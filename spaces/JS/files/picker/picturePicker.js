@@ -66,6 +66,15 @@ function initPicturePicker(pickerWidget) {
 		noAutoSelect:	true,
 	});
 
+	if (button.length) {
+		// Popper открывает селектор под кликнутым элементом, а под картинкой стоит кнопка
+		preview.on('click', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			button[0].click();
+		});
+	}
+
 	pickerWidget.on('onNewAttach', (_e, data) => {
 		selectFile(data.file);
 		return false;

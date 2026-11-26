@@ -2,12 +2,16 @@ import module from 'module';
 import Spaces from '../spacesLib';
 import { isVisibleOnScreen } from '../utils/dom';
 
+const loadingObjects = new Map();
+const viewedMentions = new Set();
+
 module.on('componentpage', () => {
 	let observer;
 
 	const handleMentionRead = (beacon) => {
 		const objectId = beacon.dataset.objectId;
 		const objectType = beacon.dataset.objectType;
+		viewedMentions.add(beacon.id);
 		Spaces.asyncApi("user.mention.view", {
 			CK: null,
 			Ot: objectType,
@@ -38,6 +42,27 @@ module.on('componentpage', () => {
 	};
 });
 
+export function addLoadingObject(objectId) {
+	if (loadingObjects.has(+objectId))
+		return;
+	let resolve;
+	const promise = new Promise((resolvePromise) => {
+		resolve = resolvePromise;
+	});
+	loadingObjects.set(+objectId, { promise, resolve });
+}
+
+export function finishLoadingObjects(objectIds) {
+	for (const objectId of objectIds) {
+		loadingObjects.get(+objectId)?.resolve();
+		loadingObjects.delete(+objectId);
+	}
+}
+
+export function waitForObject(objectId) {
+	return loadingObjects.get(+objectId)?.promise ?? Promise.resolve();
+}
+
 export function getVisibleUnreadMentionsCount() {
 	let count = 0;
 	for (const beacon of document.querySelectorAll('.js-mention_beacon')) {
@@ -48,6 +73,9 @@ export function getVisibleUnreadMentionsCount() {
 }
 
 export function isMentionsVisible(objectType, objectId) {
-	const beacon = document.getElementById(`mention_${objectType}_${objectId}`);
+	const beaconId = `mention_${objectType}_${objectId}`;
+	if (viewedMentions.has(beaconId))
+		return true;
+	const beacon = document.getElementById(beaconId);
 	return beacon && isVisibleOnScreen(beacon);
 }

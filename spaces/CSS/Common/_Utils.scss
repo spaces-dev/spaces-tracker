@@ -181,6 +181,7 @@ $icon-to-align-fix: (
 	.drop-down-label.js-clicked &,
 	.btn-main:active &,
 	.btn-single:not(.stnd-link_disabled):active &,
+	.inline-button:not(.inline-button--disabled):active &,
 	.b-title__link:active &,
 	.b-title__sublink:active &,
 	.user__tools-link:active &,
@@ -191,6 +192,8 @@ $icon-to-align-fix: (
 	.js-radio.form-checkbox:active &.js-ico,
 	.js-radio.form-checkbox.form-checkbox_checked &.js-ico,
 	.use-icon-state.js-clicked &,
+	.stnd-link.link_active &,
+	.js-replace_link.link_active &,
 	.use-icon-state:active & {
 		/*!__PURE__*/ background-position-y: #{get-sprite-state-offset($sprite, $color)};
 	}

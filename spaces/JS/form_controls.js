@@ -253,7 +253,7 @@ $body.on('click', '.js-switcher', function (e) {
 		state = 'state' in data ? !data.state : !el.hasClass(data.mode == 'light' ? 'on' : 'label-toggle_on'),
 		last_state = !state;
 
-	if (data.disabled || data.busy) {
+	if (data.disabled || data.readonly || data.busy) {
 		e.preventDefault();
 		e.stopPropagation();
 		return;
@@ -325,17 +325,17 @@ $body.on('click', '.js-switcher', function (e) {
 			meta.updateState.call(api, flag);
 	};
 
+	var set_busy = function (flag) {
+		data.busy = flag;
+		spinner.toggleClass('hide', !flag);
+	};
+
 	if (meta) {
 		e.preventDefault();
 		e.stopPropagation();
 
 		var api_data = $.extend({}, meta.data);
 		api_data[meta.param] = meta.invert ? !state : !!state;
-
-		var set_busy = function (flag) {
-			data.busy = flag;
-			spinner.toggleClass('hide', !flag);
-		};
 
 		update_state(state);
 		set_busy(true);
@@ -365,6 +365,7 @@ $body.on('click', '.js-switcher', function (e) {
 				action: data.action,
 				state,
 				setState: update_state,
+				setBusy: set_busy,
 			},
 			cancelable: true,
 			bubbles: true,
