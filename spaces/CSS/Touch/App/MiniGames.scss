@@ -189,7 +189,7 @@
 	}
 
 	&__name {
-		flex: 1;
+		flex: 0 1 auto;
 	}
 
 	&__winner-name {
@@ -198,6 +198,7 @@
 
 	&__online,
 	&__count {
+		margin-left: auto;
 		white-space: nowrap;
 		font-size: 0.85em;
 	}

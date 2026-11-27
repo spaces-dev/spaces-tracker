@@ -8,25 +8,8 @@ function getAliasFields() {
 	return [...document.querySelectorAll('#bot_aliases [name^="alias_"]')];
 }
 
-function getSaveErrorField(fields, errorCode) {
-	if (errorCode == 'bot_alias_duplicate') {
-		const values = new Set();
-		const duplicateField = fields.find((field) => {
-			const value = field.value.trim().toLowerCase();
-			if (!value)
-				return false;
-			if (values.has(value))
-				return true;
-
-			values.add(value);
-			return false;
-		});
-		if (duplicateField)
-			return duplicateField;
-	}
-
-	const changedFields = fields.filter((field) => field.value.trim() && field.value != field.defaultValue);
-	return changedFields.length == 1 ? changedFields[0] : undefined;
+function getSaveErrorField(fields, aliasIndex) {
+	return fields.filter((field) => field.value.trim())[aliasIndex];
 }
 
 async function runAliasesTool(link, method, params) {
@@ -90,7 +73,7 @@ module.on('componentpage', () => {
 				return;
 
 			if (response.error) {
-				const errorField = getSaveErrorField(fields, response.result?.error);
+				const errorField = getSaveErrorField(fields, response.result?.aliasIndex);
 				if (errorField) {
 					Spaces.view.setInputError($(errorField), response.error);
 				} else {
