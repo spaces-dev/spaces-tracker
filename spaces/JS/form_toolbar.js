@@ -620,9 +620,8 @@ function Toolbar(el, opts) {
 			let text_length = el[0].value.length;
 			if (counter_last_text) {
 				if (text_input_focused) {
-					let error = text_length > maxlength || (minlength && text_length < minlength);
 					counter[0].innerHTML = text_length + '/' + maxlength;
-					counter[0].style.color = error ? '#ff6837' : '';
+					counter[0].style.color = isLengthError(text_length) ? '#ff6837' : '';
 					counter[0].parentNode.style.display = '';
 				} else {
 					counter[0].innerHTML = counter_last_text;
@@ -631,10 +630,24 @@ function Toolbar(el, opts) {
 				}
 			} else {
 				counter[0].innerHTML = text_length;
-				counter[0].style.color = text_length > maxlength ? 'red' : '';
-				counter[0].parentNode.style.display = text_input_focused && text_length >= Math.floor(maxlength / 100 * lengthCounterThreshold) ? '' : 'none';
+				counter[0].style.color = isLengthError(text_length) ? 'red' : '';
+				counter[0].parentNode.style.display = isCounterVisible(text_length) ? '' : 'none';
 			}
 		}
+	}
+
+	function isLengthError(text_length) {
+		if (text_length > maxlength)
+			return true;
+		return minlength && text_length < minlength;
+	}
+
+	function isCounterVisible(text_length) {
+		if (!text_input_focused)
+			return false;
+		if (isLengthError(text_length))
+			return true;
+		return text_length >= Math.floor(maxlength / 100 * lengthCounterThreshold);
 	}
 
 	function showMenu(tag) {

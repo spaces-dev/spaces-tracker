@@ -90,6 +90,13 @@
 	white-space: pre-wrap;
 	overflow-wrap: break-word;
 
+	.text-input__wrap_personal-message &,
+	.text-input__wrap_private-message & {
+		color: transparent;
+		background: transparent;
+		border-color: transparent;
+	}
+
 	&__token {
 		border-radius: 3px;
 		background: $chat-bot-command-highlight-bg;
@@ -216,6 +223,9 @@
 	}
 
 	&__badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
 		padding: 2px 7px;
 		border: 1px solid $chat-bot-command-badge-border-color;
 		border-radius: 999px;
@@ -225,10 +235,21 @@
 		color: $secondary-text-color;
 		background: $chat-bot-command-badge-bg;
 
+		svg {
+			width: 1em;
+			height: 1em;
+		}
+
 		&--accent {
 			border-color: $chat-bot-command-badge-accent-border-color;
 			color: $accent-blue-color;
 			background: $chat-bot-command-badge-accent-bg;
+		}
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			background: $default-hover-bg;
 		}
 	}
 

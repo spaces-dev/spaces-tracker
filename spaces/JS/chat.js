@@ -229,6 +229,12 @@ var Chat = {
 			}));
 		}).on('click', '#remove_recipient', function (e) {
 			e.preventDefault();
+			const form = document.getElementById('chat_msg_form');
+			form.dispatchEvent(new CustomEvent('chat:removeRecipient', {
+				detail: {
+					userId: Number(form.elements.To_user_id.value),
+				},
+			}));
 			Chat.removeRecipient();
 		}).on('click', '.js-quote', function (e) {
 			e.preventDefault();
@@ -858,3 +864,5 @@ var Chat = {
 module.on("componentpage", function () {
 	Chat.init();
 });
+
+export { Chat };

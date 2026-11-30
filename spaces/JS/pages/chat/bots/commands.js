@@ -1,5 +1,6 @@
 import module from 'module';
 import $ from '../../../jquery';
+import { Chat } from '../../../chat';
 import Spaces from '../../../spacesLib';
 import { L } from '../../../core/l10n';
 import { html_wrap } from '../../../utils';
@@ -42,6 +43,7 @@ module.on('componentpage', () => {
 	let currentQuery = '';
 	let activeIndex = 0;
 	let previousValue = textarea.value;
+	let autoRecipientId = 0;
 
 	const getQuery = () => {
 		const match = textarea.value.slice(0, textarea.selectionStart).match(QUERY_REGEXP);
@@ -56,11 +58,38 @@ module.on('componentpage', () => {
 		return token.includes('@') ? item.dataset.token == token : item.dataset.token.startsWith(`${token}@`);
 	};
 
+	const findCommand = (token) => {
+		const commands = getCommands().filter((item) => isCommandToken(item, token));
+		return commands.length == 1 ? commands[0] : undefined;
+	};
+
 	const getSelectedToken = (value) => {
 		const token = value.match(/^\/[a-z_]+(@\S+)?(?=\s)/i)?.[0];
 		if (!token)
 			return undefined;
-		return getCommands().filter((item) => isCommandToken(item, token)).length == 1 ? token : undefined;
+		return findCommand(token) ? token : undefined;
+	};
+
+	const getTypedCommand = () => {
+		const token = textarea.value.match(/^\/[a-z_]+(@\S+)?(?=\s|$)/i)?.[0];
+		return token ? findCommand(token) : undefined;
+	};
+
+	const updatePrivateRecipient = () => {
+		const command = getTypedCommand();
+		const botUserId = command?.dataset.private == 1 ? Number(command.dataset.userid) : 0;
+		const recipientId = Number(form.elements.To_user_id?.value);
+		if (recipientId && recipientId != autoRecipientId)
+			return;
+		if (botUserId == recipientId)
+			return;
+
+		autoRecipientId = botUserId;
+		if (botUserId) {
+			Chat.addRecipient(command.dataset.name, botUserId, true);
+		} else {
+			Chat.removeRecipient();
+		}
 	};
 
 	const updateHighlight = () => {
@@ -112,6 +141,7 @@ module.on('componentpage', () => {
 		if (popper.isOpen())
 			filterCommands(currentQuery);
 		updateHighlight();
+		updatePrivateRecipient();
 	};
 
 	const showCommands = (query) => {
@@ -181,6 +211,7 @@ module.on('componentpage', () => {
 		}
 		previousValue = textarea.value;
 		updateHighlight();
+		updatePrivateRecipient();
 		updateCommands();
 	};
 
@@ -226,6 +257,22 @@ module.on('componentpage', () => {
 
 	const handlePopperClose = () => buttonIcon.classList.replace('ico_chat_robot_black', 'ico_chat_robot');
 
+	const handleSubmit = () => {
+		autoRecipientId = 0;
+	};
+
+	const handleRemoveRecipient = (e) => {
+		const command = getTypedCommand();
+		if (command?.dataset.private != 1)
+			return;
+		if (command.dataset.userid != e.detail.userId)
+			return;
+
+		autoRecipientId = 0;
+		textarea.value = textarea.value.replace(/^\/\S*\s?/, '');
+		textarea.dispatchEvent(new Event('input', { bubbles: true }));
+	};
+
 	textarea.addEventListener('input', handleInput);
 	textarea.addEventListener('click', updateCommands);
 	textarea.addEventListener('keydown', handleKeydown);
@@ -234,10 +281,13 @@ module.on('componentpage', () => {
 	$(textarea).on('change', handleInput);
 	list.addEventListener('mousedown', handleListMousedown);
 	button.addEventListener('mousedown', keepInputFocus);
+	form.addEventListener('submit', handleSubmit);
+	form.addEventListener('chat:removeRecipient', handleRemoveRecipient);
 	popper.on('afterOpen', handlePopperOpen);
 	popper.on('afterClose', handlePopperClose);
 	$('#main').action('ai_bot_commands', toggleCommands);
 	$('#main').action('ai_bot_command', insertCommand);
+	loadCommands();
 
 	return () => {
 		textarea.removeEventListener('input', handleInput);
@@ -248,6 +298,8 @@ module.on('componentpage', () => {
 		$(textarea).off('change', handleInput);
 		list.removeEventListener('mousedown', handleListMousedown);
 		button.removeEventListener('mousedown', keepInputFocus);
+		form.removeEventListener('submit', handleSubmit);
+		form.removeEventListener('chat:removeRecipient', handleRemoveRecipient);
 		popper.off('afterOpen', handlePopperOpen);
 		popper.off('afterClose', handlePopperClose);
 	};
