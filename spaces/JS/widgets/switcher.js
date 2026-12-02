@@ -1,12 +1,13 @@
+import pageLoader from '../ajaxify';
 import $ from '../jquery';
 import { Spaces } from '../spacesLib';
 
-$('body').on('input clearSearchForm', '.js-switcher_search .js-search__input', function () {
+$('body').on('input clearSearchForm', '.js-switcher_menu .js-search__input', function () {
 	filterItems(this);
 });
 
 function filterItems(input) {
-	const container = input.closest('.js-switcher_search');
+	const container = input.closest('.js-switcher_menu');
 	const query = input.value.trim().toLowerCase();
 	let found = 0;
 
@@ -17,75 +18,67 @@ function filterItems(input) {
 			found++;
 	}
 
-	const notFound = container.querySelector('.js-switcher_not_found');
-	if (notFound)
-		notFound.classList.toggle('hide', found > 0);
+	container.querySelector('.js-switcher_not_found').classList.toggle('hide', found > 0);
 }
 
-$('body').on('click', '.js-popper_open', function () {
-	const popper = document.getElementById(this.dataset.popperId);
-	if (!popper)
-		return;
-
-	const scroll = popper.querySelector('.popper-dropdown__scroll');
-	if (scroll)
-		scroll.scrollTop = 0;
-
-	if (!popper.classList.contains('js-switcher_lazy'))
-		return;
-
-	loadSwitcher(popper);
+$('body').on('popper:afterOpen', '.js-switcher_menu', function () {
+	const items = this.querySelector('.js-switcher_items');
+	items.scrollTop = 0;
+	if (this.dataset.method)
+		loadItems(this, items);
 });
 
-$('body').on('click', '.js-switcher_item[data-action="api"]', function (e) {
+$('body').action('switcher_api_select', function (e) {
 	e.preventDefault();
 
 	const link = $(this);
 	const data = link.data();
-	if (!data.method || data.busy)
+	if (data.busy)
 		return;
 
 	link.data('busy', 1);
-	Spaces.api(data.method, data.params || {}, function (res) {
+	Spaces.api(data.method, data.params, (res) => {
 		if (res.code != 0) {
 			link.data('busy', 0);
 			Spaces.showApiError(res);
 			return;
 		}
 
-		if (data.reload)
-			location.reload();
+		pageLoader.reload();
 	}, {
-		onError: function (err) {
+		onError: (err) => {
 			link.data('busy', 0);
 			Spaces.showError(err);
 		}
 	});
 });
 
-function loadSwitcher(popper) {
-	if (popper.dataset.loaded || popper.dataset.loading)
+function loadItems(popper, items) {
+	if (popper.dataset.loaded)
 		return;
 
-	popper.dataset.loading = '1';
-	Spaces.api(popper.dataset.method, {Mode: popper.dataset.switcherMode}, function (res) {
-		delete popper.dataset.loading;
+	const spinner = popper.querySelector('.js-switcher_spinner');
+	spinner.classList.remove('hide');
+
+	popper.dataset.loaded = '1';
+	Spaces.api(popper.dataset.method, { mode: popper.dataset.mode }, (res) => {
 		if (res.code != 0) {
+			delete popper.dataset.loaded;
+			spinner.classList.add('hide');
 			Spaces.showApiError(res);
 			return;
 		}
 
-		popper.dataset.loaded = '1';
-		const box = popper.querySelector('.js-switcher_items');
-		if (box)
-			box.innerHTML = (res.items || []).join('');
+		spinner.remove();
+		items.insertAdjacentHTML('afterbegin', res.items.join(''));
 
 		const input = popper.querySelector('.js-search__input');
-		if (input && input.value)
+		if (input?.value)
 			filterItems(input);
 	}, {
-		onError: function (err) {
-			delete popper.dataset.loading;
+		onError: (err) => {
+			delete popper.dataset.loaded;
+			spinner.classList.add('hide');
 			Spaces.showError(err);
 		}
 	});

@@ -31,6 +31,8 @@ $chat-message-answer-bg:				theme(#ceebf9,	#262e40);
 $chat-message-private-bg:				theme(#f9edbf,	#352c49);
 $chat-message-private-border-color:		theme(#d0c494,	#171221); // for <input>
 $chat-bubble-bg:						theme($bubble-bg, #343637);
+$chat-message-quote-bg:					theme(rgba(#000, 0.05),	rgba(#fff, 0.06));
+$chat-message-quote-border-color:		theme(rgba(#000, 0.2),	rgba(#fff, 0.3));
 $chat-bot-command-highlight-bg:			theme(rgba(#2980e6, 0.24),	rgba(#3769a1, 0.5));
 $chat-bot-command-badge-bg:				theme(#f2f4f7,	#3a3c3e);
 $chat-bot-command-badge-border-color:	theme(#dfe4ea,	#4a4c4e);

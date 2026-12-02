@@ -27,6 +27,10 @@ var tpl = {
 				L('Для {name}', { name: data.name }) +
 			'</span> <span class="ico ico_remove m pointer mb0" id="remove_recipient"></span>';
 	},
+	reply: function (data) {
+		return '<span class="ico ico_remove pointer" id="chat_reply_remove" title="' + L('Отменить ответ') + '"></span>' +
+			data.message;
+	},
 	userProperty: function (data) {
 		return '' + 
 			'<span class="s-property js-selected_user" data-name="' + html_wrap(data.name) + '">' + 
@@ -227,7 +231,7 @@ var Chat = {
 				id: message.data('id'),
 				name: message.data('author'),
 			}));
-		}).on('click', '#remove_recipient', function (e) {
+		}).on('click', '#remove_recipient, #chat_reply_remove', function (e) {
 			e.preventDefault();
 			const form = document.getElementById('chat_msg_form');
 			form.dispatchEvent(new CustomEvent('chat:removeRecipient', {
@@ -260,6 +264,13 @@ var Chat = {
 
 		$('#main').on('message:focus', '.js-message', function (e) {
 			Chat.focusMessage(this);
+		}).on('click', '.js-message_quote', function (e) {
+			const message = document.getElementById(`msg${this.dataset.id}`);
+			if (!message)
+				return;
+			e.preventDefault();
+			message.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			Chat.focusMessage(message);
 		});
 		
 		// Показ селектора реакций
@@ -804,7 +815,7 @@ var Chat = {
 		}
 		$('#no_messages_notify').toggle(!messages.length);
 	},
-	addRecipient: function (name, user_id, is_private, znayko, msg_id) {
+	addRecipient: function (name, user_id, is_private, znayko, msg_id, no_label) {
 		Chat.removeRecipient();
 		var form = $('#chat_msg_form');
 		if (!znayko) {
@@ -813,7 +824,23 @@ var Chat = {
 			Spaces.tools.formHidden(form, 'To_user_id', user_id);
 		}
 		Chat.switchAccess(is_private);
-		$('#recipient').append(tpl.recipient({name: name}));
+		$('#recipient').toggleClass('hide', !!no_label).append(tpl.recipient({name: name}));
+		if (no_label && msg_id)
+			Chat.showReply(msg_id);
+	},
+	showReply: function (msg_id) {
+		const reply = $('#chat_reply_message');
+		if (reply.data('msgId') == msg_id) {
+			reply.removeClass('hide');
+			return;
+		}
+		Spaces.api("chat.getReplyMessage", { Msg_id: msg_id }, (res) => {
+			if (res.code != 0)
+				return;
+			if (ge('#chat_msg_form').elements.A_msg_id.value != msg_id)
+				return;
+			reply.data('msgId', msg_id).html(tpl.reply({ message: res.message })).removeClass('hide');
+		});
 	},
 	removeRecipient: function () {
 		var form = $('#chat_msg_form');
@@ -825,7 +852,8 @@ var Chat = {
 		Spaces.tools.formHidden(form, 'To_user_id', 0);
 		Spaces.tools.formHidden(form, 'A_msg_id', 0);
 		Spaces.tools.formHidden(form, 'Private', 0);
-		$('#recipient').empty();
+		$('#recipient').empty().removeClass('hide');
+		$('#chat_reply_message').addClass('hide');
 	},
 	switchAccess: function (is_private) {
 		is_private = !!is_private;

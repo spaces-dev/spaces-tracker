@@ -75,6 +75,74 @@
 	}
 }
 
+#chat_reply_message {
+	position: relative;
+	margin-bottom: 10px;
+}
+
+#chat_reply_remove {
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	transform: translateY(-50%);
+}
+
+.chat-reply {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 6px 34px 6px 10px;
+	border-left: 3px solid $accent-blue-color;
+	border-radius: 3px;
+	color: $default-text-color;
+	background: $chat-message-system-bg;
+
+	&__header {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	&__date {
+		color: $secondary-text-color;
+	}
+
+	&__text {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		color: $secondary-text-color;
+	}
+}
+
+.message-quote {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin-bottom: 6px;
+	padding: 6px 10px;
+	border-left: 3px solid $chat-message-quote-border-color;
+	border-radius: 3px;
+	color: $default-text-color;
+	background: $chat-message-quote-bg;
+
+	&__header {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	&__date {
+		color: $secondary-text-color;
+	}
+
+	&__text {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+}
+
 .bot-command-highlight {
 	position: absolute;
 	top: 0;

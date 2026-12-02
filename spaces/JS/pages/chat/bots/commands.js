@@ -44,6 +44,7 @@ module.on('componentpage', () => {
 	let activeIndex = 0;
 	let previousValue = textarea.value;
 	let autoRecipientId = 0;
+	let replyTarget;
 
 	const getQuery = () => {
 		const match = textarea.value.slice(0, textarea.selectionStart).match(QUERY_REGEXP);
@@ -75,21 +76,38 @@ module.on('componentpage', () => {
 		return token ? findCommand(token) : undefined;
 	};
 
+	const getRecipient = () => {
+		return {
+			name: form.elements.to.value,
+			userId: Number(form.elements.To_user_id.value),
+			msgId: form.elements.A_msg_id.value,
+			isPrivate: form.elements.Private.value == 1,
+		};
+	};
+
 	const updatePrivateRecipient = () => {
 		const command = getTypedCommand();
 		const botUserId = command?.dataset.private == 1 ? Number(command.dataset.userid) : 0;
 		const recipientId = Number(form.elements.To_user_id?.value);
-		if (recipientId && recipientId != autoRecipientId)
+		if (recipientId != autoRecipientId) {
+			if (!botUserId)
+				return;
+			replyTarget = recipientId ? getRecipient() : undefined;
+		} else if (botUserId == recipientId) {
 			return;
-		if (botUserId == recipientId)
-			return;
+		}
 
 		autoRecipientId = botUserId;
 		if (botUserId) {
-			Chat.addRecipient(command.dataset.name, botUserId, true);
+			Chat.addRecipient(command.dataset.name, botUserId, true, false, replyTarget?.msgId, true);
+			return;
+		}
+		if (replyTarget) {
+			Chat.addRecipient(replyTarget.name, replyTarget.userId, replyTarget.isPrivate, false, replyTarget.msgId);
 		} else {
 			Chat.removeRecipient();
 		}
+		replyTarget = undefined;
 	};
 
 	const updateHighlight = () => {
@@ -259,6 +277,7 @@ module.on('componentpage', () => {
 
 	const handleSubmit = () => {
 		autoRecipientId = 0;
+		replyTarget = undefined;
 	};
 
 	const handleRemoveRecipient = (e) => {
@@ -269,6 +288,7 @@ module.on('componentpage', () => {
 			return;
 
 		autoRecipientId = 0;
+		replyTarget = undefined;
 		textarea.value = textarea.value.replace(/^\/\S*\s?/, '');
 		textarea.dispatchEvent(new Event('input', { bubbles: true }));
 	};
