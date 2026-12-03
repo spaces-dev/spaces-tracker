@@ -15,6 +15,7 @@ import { isFullyVisibleOnScreen, waitTransitionEnd } from './utils/dom';
 import { useKeyboardOpen } from './utils/useKeyboardOpen';
 import { showToast } from './widgets/toaster';
 import { addLoadingObject, finishLoadingObjects } from './widgets/mentions';
+import { copyToClipboard } from './core/clipboard';
 
 let focusIntersectionObserver;
 let removeKeyboardOpenListener;
@@ -28,7 +29,7 @@ var tpl = {
 			'</span> <span class="ico ico_remove m pointer mb0" id="remove_recipient"></span>';
 	},
 	reply: function (data) {
-		return '<span class="ico ico_remove pointer" id="chat_reply_remove" title="' + L('Отменить ответ') + '"></span>' +
+		return '<span class="ico_buttons ico_buttons_close block-btn" id="chat_reply_remove" title="' + L('Отменить ответ') + '"></span>' +
 			data.message;
 	},
 	userProperty: function (data) {
@@ -137,7 +138,8 @@ var Chat = {
 			const is_private = el.hasClass('js-private_answer') || el.data('private');
 			Chat.addRecipient(el.data('name'), el.data('userid'), is_private, el.data('znayko'), el.data('id'));
 			closeAllPoppers();
-			$('#text').focus();
+			if (el.data('znayko'))
+				$('#text').focus();
 		};
 
 		$('body').on('click.onRequest', '.js-personal_answer, .js-private_answer', function (e) {
@@ -233,12 +235,6 @@ var Chat = {
 			}));
 		}).on('click', '#remove_recipient, #chat_reply_remove', function (e) {
 			e.preventDefault();
-			const form = document.getElementById('chat_msg_form');
-			form.dispatchEvent(new CustomEvent('chat:removeRecipient', {
-				detail: {
-					userId: Number(form.elements.To_user_id.value),
-				},
-			}));
 			Chat.removeRecipient();
 		}).on('click', '.js-quote', function (e) {
 			e.preventDefault();
@@ -325,6 +321,16 @@ var Chat = {
 			const messageMenu = getPopperById(`chat_message_menu_${objectId}`);
 			const usersListMenu = getPopperById(`reaction_users_${objectType}_${objectId}`);
 			usersListMenu.open({}, messageMenu.opener());
+		});
+
+		$('#main').action('chat_message_copy', function (e) {
+			e.preventDefault();
+			const textElement = document.querySelector(`#msg${this.dataset.id} .js-message_text`);
+			copyToClipboard(getPlainText(textElement));
+			closeAllPoppers();
+			showToast({
+				text: L('Текст скопирован!'),
+			});
 		});
 
 		$('#main').action('chat_minigames_action', async function (e) {
@@ -815,7 +821,7 @@ var Chat = {
 		}
 		$('#no_messages_notify').toggle(!messages.length);
 	},
-	addRecipient: function (name, user_id, is_private, znayko, msg_id, no_label) {
+	addRecipient: function (name, user_id, is_private, znayko, msg_id) {
 		Chat.removeRecipient();
 		var form = $('#chat_msg_form');
 		if (!znayko) {
@@ -824,22 +830,26 @@ var Chat = {
 			Spaces.tools.formHidden(form, 'To_user_id', user_id);
 		}
 		Chat.switchAccess(is_private);
-		$('#recipient').toggleClass('hide', !!no_label).append(tpl.recipient({name: name}));
-		if (no_label && msg_id)
+		if (znayko) {
+			$('#recipient').append(tpl.recipient({name: name}));
+			return;
+		}
+		if (msg_id)
 			Chat.showReply(msg_id);
 	},
 	showReply: function (msg_id) {
 		const reply = $('#chat_reply_message');
 		if (reply.data('msgId') == msg_id) {
 			reply.removeClass('hide');
+			$('#text').focus();
 			return;
 		}
 		Spaces.api("chat.getReplyMessage", { Msg_id: msg_id }, (res) => {
-			if (res.code != 0)
-				return;
 			if (ge('#chat_msg_form').elements.A_msg_id.value != msg_id)
 				return;
-			reply.data('msgId', msg_id).html(tpl.reply({ message: res.message })).removeClass('hide');
+			if (res.code == 0)
+				reply.data('msgId', msg_id).html(tpl.reply({ message: res.message })).removeClass('hide');
+			$('#text').focus();
 		});
 	},
 	removeRecipient: function () {
@@ -852,7 +862,7 @@ var Chat = {
 		Spaces.tools.formHidden(form, 'To_user_id', 0);
 		Spaces.tools.formHidden(form, 'A_msg_id', 0);
 		Spaces.tools.formHidden(form, 'Private', 0);
-		$('#recipient').empty().removeClass('hide');
+		$('#recipient').empty();
 		$('#chat_reply_message').addClass('hide');
 	},
 	switchAccess: function (is_private) {
@@ -889,8 +899,17 @@ var Chat = {
 	}
 };
 
+function getPlainText(element) {
+	const copy = element.cloneNode(true);
+	copy.querySelectorAll('img[alt]').forEach((img) => {
+		img.replaceWith(img.alt);
+	});
+	copy.querySelectorAll('br').forEach((br) => {
+		br.replaceWith('\n');
+	});
+	return copy.textContent.trim();
+}
+
 module.on("componentpage", function () {
 	Chat.init();
 });
-
-export { Chat };

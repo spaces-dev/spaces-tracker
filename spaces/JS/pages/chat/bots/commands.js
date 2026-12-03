@@ -1,9 +1,9 @@
 import module from 'module';
 import $ from '../../../jquery';
-import { Chat } from '../../../chat';
 import Spaces from '../../../spacesLib';
 import { L } from '../../../core/l10n';
 import { html_wrap } from '../../../utils';
+import AttachSelector from '../../../widgets/attach_selector';
 import { getPopperById } from '../../../widgets/popper';
 
 const QUERY_REGEXP = /^\/([a-z_]{0,24}(@\S*)?)$/i;
@@ -34,6 +34,7 @@ const tpl = {
 module.on('componentpage', () => {
 	const form = document.getElementById('chat_msg_form');
 	const textarea = document.getElementById('text');
+	const textareaWrapper = textarea.closest('.js-textarea_wrapper');
 	const highlight = document.getElementById('ai_bot_command_highlight');
 	const button = form.querySelector('.js-action_link[data-action="ai_bot_commands"]');
 	const buttonIcon = button.querySelector('.js-ico');
@@ -43,8 +44,6 @@ module.on('componentpage', () => {
 	let currentQuery = '';
 	let activeIndex = 0;
 	let previousValue = textarea.value;
-	let autoRecipientId = 0;
-	let replyTarget;
 
 	const getQuery = () => {
 		const match = textarea.value.slice(0, textarea.selectionStart).match(QUERY_REGEXP);
@@ -71,47 +70,29 @@ module.on('componentpage', () => {
 		return findCommand(token) ? token : undefined;
 	};
 
-	const getTypedCommand = () => {
-		const token = textarea.value.match(/^\/[a-z_]+(@\S+)?(?=\s|$)/i)?.[0];
-		return token ? findCommand(token) : undefined;
-	};
+	const hasPicture = () => AttachSelector.getAttaches(form).some((file) => file.type == Spaces.TYPES.PICTURE);
 
-	const getRecipient = () => {
-		return {
-			name: form.elements.to.value,
-			userId: Number(form.elements.To_user_id.value),
-			msgId: form.elements.A_msg_id.value,
-			isPrivate: form.elements.Private.value == 1,
-		};
-	};
-
-	const updatePrivateRecipient = () => {
-		const command = getTypedCommand();
-		const botUserId = command?.dataset.private == 1 ? Number(command.dataset.userid) : 0;
-		const recipientId = Number(form.elements.To_user_id?.value);
-		if (recipientId != autoRecipientId) {
-			if (!botUserId)
-				return;
-			replyTarget = recipientId ? getRecipient() : undefined;
-		} else if (botUserId == recipientId) {
-			return;
-		}
-
-		autoRecipientId = botUserId;
-		if (botUserId) {
-			Chat.addRecipient(command.dataset.name, botUserId, true, false, replyTarget?.msgId, true);
-			return;
-		}
-		if (replyTarget) {
-			Chat.addRecipient(replyTarget.name, replyTarget.userId, replyTarget.isPrivate, false, replyTarget.msgId);
-		} else {
-			Chat.removeRecipient();
-		}
-		replyTarget = undefined;
+	const getMissingNeedError = () => {
+		const value = textarea.value.trim();
+		const token = value.match(/^\/[a-z_]+(@\S+)?(?=\s|$)/i)?.[0];
+		if (!token)
+			return undefined;
+		const command = findCommand(token);
+		if (!command)
+			return undefined;
+		if (command.dataset.needsText == 1 && !value.slice(token.length).trim())
+			return L('Напишите текст после команды.');
+		if (command.dataset.needsReply == 1 && !Number(form.elements.A_msg_id?.value))
+			return L('Ответьте этой командой на сообщение.');
+		if (command.dataset.needsPicture == 1 && !hasPicture())
+			return L('Прикрепите картинку к команде.');
+		return undefined;
 	};
 
 	const updateHighlight = () => {
 		const token = getSelectedToken(textarea.value);
+		const isPrivate = !!token?.includes('@') && findCommand(token).dataset.private == 1;
+		textareaWrapper.classList.toggle('text-input__wrap--bot-private', isPrivate);
 		highlight.hidden = !token;
 		if (!token)
 			return;
@@ -159,7 +140,6 @@ module.on('componentpage', () => {
 		if (popper.isOpen())
 			filterCommands(currentQuery);
 		updateHighlight();
-		updatePrivateRecipient();
 	};
 
 	const showCommands = (query) => {
@@ -229,7 +209,6 @@ module.on('componentpage', () => {
 		}
 		previousValue = textarea.value;
 		updateHighlight();
-		updatePrivateRecipient();
 		updateCommands();
 	};
 
@@ -267,6 +246,15 @@ module.on('componentpage', () => {
 
 	const handleBlur = () => popper.close();
 
+	const handleSubmit = (e) => {
+		const error = getMissingNeedError();
+		if (!error)
+			return;
+		e.preventDefault();
+		e.stopPropagation();
+		Spaces.view.setInputError($(textarea), error);
+	};
+
 	const handleScroll = () => {
 		highlight.scrollTop = textarea.scrollTop;
 	};
@@ -274,24 +262,6 @@ module.on('componentpage', () => {
 	const handlePopperOpen = () => buttonIcon.classList.replace('ico_chat_robot', 'ico_chat_robot_black');
 
 	const handlePopperClose = () => buttonIcon.classList.replace('ico_chat_robot_black', 'ico_chat_robot');
-
-	const handleSubmit = () => {
-		autoRecipientId = 0;
-		replyTarget = undefined;
-	};
-
-	const handleRemoveRecipient = (e) => {
-		const command = getTypedCommand();
-		if (command?.dataset.private != 1)
-			return;
-		if (command.dataset.userid != e.detail.userId)
-			return;
-
-		autoRecipientId = 0;
-		replyTarget = undefined;
-		textarea.value = textarea.value.replace(/^\/\S*\s?/, '');
-		textarea.dispatchEvent(new Event('input', { bubbles: true }));
-	};
 
 	textarea.addEventListener('input', handleInput);
 	textarea.addEventListener('click', updateCommands);
@@ -302,7 +272,6 @@ module.on('componentpage', () => {
 	list.addEventListener('mousedown', handleListMousedown);
 	button.addEventListener('mousedown', keepInputFocus);
 	form.addEventListener('submit', handleSubmit);
-	form.addEventListener('chat:removeRecipient', handleRemoveRecipient);
 	popper.on('afterOpen', handlePopperOpen);
 	popper.on('afterClose', handlePopperClose);
 	$('#main').action('ai_bot_commands', toggleCommands);
@@ -319,7 +288,6 @@ module.on('componentpage', () => {
 		list.removeEventListener('mousedown', handleListMousedown);
 		button.removeEventListener('mousedown', keepInputFocus);
 		form.removeEventListener('submit', handleSubmit);
-		form.removeEventListener('chat:removeRecipient', handleRemoveRecipient);
 		popper.off('afterOpen', handlePopperOpen);
 		popper.off('afterClose', handlePopperClose);
 	};

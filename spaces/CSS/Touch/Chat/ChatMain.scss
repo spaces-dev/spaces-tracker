@@ -5,6 +5,23 @@
 #chat_msg_form {
 	background: $content-bg;
 	padding-top: 7px;
+
+	.text-input__wrap--bot-private {
+		#text {
+			background: $chat-message-private-bg;
+			border-color: $chat-message-private-border-color;
+			color: $secondary-text-color;
+
+			&:focus {
+				border-color: $input-focused-border;
+			}
+		}
+
+		.js-lock_open,
+		.js-lock_close {
+			display: none !important;
+		}
+	}
 }
 
 .chat-room {
@@ -50,6 +67,9 @@
 }
 
 .bot-action {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
 	margin-top: 8px;
 }
 
@@ -78,21 +98,18 @@
 #chat_reply_message {
 	position: relative;
 	margin-bottom: 10px;
-}
 
-#chat_reply_remove {
-	position: absolute;
-	top: 50%;
-	right: 8px;
-	transform: translateY(-50%);
+	.block-btn {
+		right: -9px;
+		top: -6px;
+	}
 }
 
 .chat-reply {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
-	padding: 6px 34px 6px 10px;
-	border-left: 3px solid $accent-blue-color;
+	gap: 4px;
+	padding: 10px;
 	border-radius: 3px;
 	color: $default-text-color;
 	background: $chat-message-system-bg;
