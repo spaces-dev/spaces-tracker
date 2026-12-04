@@ -639,7 +639,7 @@ function Toolbar(el, opts) {
 	function isLengthError(text_length) {
 		if (text_length > maxlength)
 			return true;
-		return minlength && text_length < minlength;
+		return minlength > 1 && text_length < minlength;
 	}
 
 	function isCounterVisible(text_length) {

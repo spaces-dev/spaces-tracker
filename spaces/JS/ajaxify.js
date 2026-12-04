@@ -274,6 +274,7 @@ var PageLoader = Class({
 		$.extend(self, {
 			page_no_cache: false,
 			active_reqs: 0,
+			cancel_styles_loading: null,
 			refresh_url: null,
 			refresh_interval: null,
 			pages_id: {},
@@ -564,6 +565,7 @@ var PageLoader = Class({
 		}
 		
 		if (!self._trigger('router', [req_url, params])) {
+			self.cancel();
 			if (params.history)
 				HistoryManager.pushState({
 					noCache: self.page_no_cache // Не кэшируем запросы роутера
@@ -789,9 +791,6 @@ var PageLoader = Class({
 				if ('hits' in res)
 					Spaces.hits = res.hits;
 				
-				if (res.css_files && res.css_files.length)
-					loadPageStyles(res.css_files);
-				
 				var is_main_page = !!res.main_footer;
 				var content_map = {
 					'debug':			'debug',
@@ -847,6 +846,7 @@ var PageLoader = Class({
 						div.visible(!!value);
 				});
 				
+				document.body.classList.toggle('root--wide-layout', !!res.wide_layout);
 				$('#main_content').fastHtml('<div id="main">' + (res.game_motivator ? res.game_motivator : "") + res.content + '</div>');
 				
 				// Ноги
@@ -976,17 +976,29 @@ var PageLoader = Class({
 		self.opts.loading_indicator && self.showLoading();
 		++self.active_reqs;
 		
-		var done = function (res) {
-			--self.active_reqs;
-			self.opts.loading_indicator && self.hideLoading();
-			onsuccess && onsuccess(res);
-		};
-		
 		req_url.path = "/ajax" + page_id + req_url.path;
 
 		var use_multipart = window.FormData && opts.multipart;
 
 		self.cancel();
+		
+		const done = (res) => {
+			const cancel_styles_loading = () => {
+				--self.active_reqs;
+				self.opts.loading_indicator && self.hideLoading();
+				onerror && onerror({ manual: true });
+			};
+			self.cancel_styles_loading = cancel_styles_loading;
+			loadPageStyles(res.css_files || [], () => {
+				if (self.cancel_styles_loading != cancel_styles_loading)
+					return;
+				self.cancel_styles_loading = null;
+				--self.active_reqs;
+				self.opts.loading_indicator && self.hideLoading();
+				onsuccess && onsuccess(res);
+			});
+		};
+		
 		self._last_xhr_request = $.ajax({
 			url:			req_url.url(true),
 			processData:	false,
@@ -1021,6 +1033,11 @@ var PageLoader = Class({
 	
 	cancel: function () {
 		var self = this;
+		if (self.cancel_styles_loading) {
+			const cancel_styles_loading = self.cancel_styles_loading;
+			self.cancel_styles_loading = null;
+			cancel_styles_loading();
+		}
 		if (self._last_xhr_request && self._last_xhr_request.readyState != 4) {
 			// Отменяем предыдущий запрос
 			self._last_xhr_request.__manual_abort = true;

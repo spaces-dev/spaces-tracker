@@ -369,12 +369,20 @@ a:active .b-title__all{
 
 /* Text list */
 .text-list {
+	padding: 0;
+	list-style: none;
+
 	&__item {
-		padding-bottom: 0.2em;
+		padding-bottom: 0.4em;
 	}
 
 	&__item:last-child {
 		padding-bottom: 0;
+	}
+
+	&--bullet {
+		padding-left: 20px;
+		list-style: disc;
 	}
 }
 

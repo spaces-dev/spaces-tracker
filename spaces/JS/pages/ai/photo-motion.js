@@ -3,7 +3,7 @@ import $ from '../../jquery';
 import * as pushstream from '../../core/lp';
 import Spaces, { Url } from '../../spacesLib';
 import { debounce } from '../../utils';
-import { L } from '../../core/l10n';
+import { L, plural } from '../../core/l10n';
 
 let pushstreamListeners = {};
 
@@ -123,11 +123,75 @@ function initForm() {
 		}, { requestId: "photoMotionGetCost" });
 	}, 250);
 
+	const costPerSecond = parseCosts(form.attr('data-cost-per-second'));
+	const audioCostPerSecond = parseCosts(form.attr('data-audio-cost-per-second'));
+	const promptDescr = form.attr('data-prompt-descr') || '';
+	const promptAudioDescr = form.attr('data-prompt-audio-descr') || '';
+	const promptPlaceholder = form.attr('data-prompt-placeholder') || '';
+	const promptAudioPlaceholder = form.attr('data-prompt-audio-placeholder') || '';
+
+	const updateDescriptions = () => {
+		const params = Url.serializeForm(form);
+		const audioOn = !!params.Audio;
+		const promptLabel = form[0].querySelector('.js-text_input_prompt .label');
+		setLabelText(promptLabel, audioOn ? promptAudioDescr : promptDescr);
+
+		const promptInput = form[0].querySelector('[name="prompt"]');
+		if (promptInput)
+			promptInput.placeholder = audioOn ? promptAudioPlaceholder : promptPlaceholder;
+
+		const audioInput = form[0].querySelector('input[name="Audio"]');
+		const audioLabel = audioInput && audioInput.closest('label');
+		const audioDescr = audioLabel && audioLabel.querySelector('.form-checkbox__descr');
+		if (!audioDescr)
+			return;
+
+		const duration = +params.Duration || 0;
+		const withAudio = +audioCostPerSecond[params.resolution] || 0;
+		const silent = +costPerSecond[params.resolution] || 0;
+		const costDiff = duration * (withAudio - silent);
+		if (costDiff > 0) {
+			const coins = plural(costDiff, {
+				one: '# монета',
+				few: '# монеты',
+				other: '# монет',
+			});
+			audioDescr.textContent = L('+{cost}', { cost: coins });
+			audioDescr.classList.remove('hide');
+		} else {
+			audioDescr.textContent = '';
+			audioDescr.classList.add('hide');
+		}
+		audioLabel.classList.toggle('form-checkbox_w_descr', costDiff > 0);
+	};
+
 	form.on('picturePicker:select', () => checkNSFW());
 	checkNSFW();
 
 	form.on('change input', 'input, textarea, select', () => updateCost());
 	form.on('change', 'input, textarea, select', () => validateForm());
+	form.on('change input', 'input[name="Duration"], input[name="resolution"], input[name="Audio"]', updateDescriptions);
+}
+
+function parseCosts(value) {
+	if (!value)
+		return {};
+	try {
+		return JSON.parse(value);
+	} catch (e) {
+		return {};
+	}
+}
+
+function setLabelText(label, text) {
+	if (!label || !text)
+		return;
+	for (const node of label.childNodes) {
+		if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+			node.textContent = text + ':';
+			return;
+		}
+	}
 }
 
 function destroy() {

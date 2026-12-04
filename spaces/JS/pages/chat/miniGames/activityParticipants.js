@@ -3,6 +3,7 @@ import { L } from '../../../core/l10n';
 import { html_wrap } from '../../../utils';
 
 const PRELOAD_OFFSET = 72;
+const LANGUAGE = document.documentElement.lang;
 
 const tpl = {
 	compactNumber(value) {
@@ -64,6 +65,10 @@ const tpl = {
 			`<img src="${html_wrap(row.avatarUrl)}" loading="lazy" alt="" />` :
 			`<span>${html_wrap(initial)}</span>`;
 		const percent = row.percent === null ? 0 : row.percent;
+		const tags = (row.tags || []).map(tag => {
+			const label = tag.labelTranslations[LANGUAGE] || tag.labelTranslations.en;
+			return `<span class="game-activity-player__tag">${html_wrap(label)}</span>`;
+		}).join('');
 		return `
 			<div class="game-activity-player js-game-activity-player">
 				<a
@@ -79,7 +84,10 @@ const tpl = {
 							${image}
 							${tpl.crownIcon()}
 						</span>
-						<span class="game-activity-player__name" title="${html_wrap(name)}">${html_wrap(name)}</span>
+						<span class="game-activity-player__identity">
+							<span class="game-activity-player__name" title="${html_wrap(name)}">${html_wrap(name)}</span>
+							${tags}
+						</span>
 					</span>
 					<span class="game-activity-progress" style="--progress-percent: ${percent}%;"></span>
 					<span class="game-activity-player__metric">${tpl.compactNumber(row.value)}</span>
@@ -88,6 +96,10 @@ const tpl = {
 		`;
 	},
 };
+
+function isBot(row) {
+	return (row.tags || []).some(tag => tag.id === 'bot');
+}
 
 class ActivityParticipants {
 	constructor(card, paging) {
@@ -154,7 +166,7 @@ class ActivityParticipants {
 
 	applyPage(page, avatars) {
 		const template = document.createElement('template');
-		template.innerHTML = page.rows.map(row => {
+		template.innerHTML = page.rows.filter(row => !isBot(row)).map(row => {
 			const avatarUrl = row.avatarUrl || avatars[row.originalUserId];
 			return tpl.player(avatarUrl ? { ...row, avatarUrl } : row);
 		}).join('');

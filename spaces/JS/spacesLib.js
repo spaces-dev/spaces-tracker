@@ -704,9 +704,20 @@ extend(Spaces, {
 			}
 
 			// console.log("result " + method + ":\n", JSON.stringify(data));
-			if (Spaces.defaultAjaxCallback(data, api_params)) {
+			if (!Spaces.defaultAjaxCallback(data, api_params))
+				return;
+
+			const done = () => {
+				if (opts._request.cancelled)
+					return;
 				delete Spaces.api_requests[opts.requestId];
 				callback && callback(data, api_params);
+			};
+
+			if (data.css_files && data.css_files.length) {
+				loadPageStyles(data.css_files, done);
+			} else {
+				done();
 			}
 		}
 
@@ -824,9 +835,6 @@ extend(Spaces, {
 			});
 			return false;
 		}
-
-		if (res.css_files && res.css_files.length)
-			loadPageStyles(res.css_files);
 
 		return true;
 	},

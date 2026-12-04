@@ -1,6 +1,7 @@
 @use "Common/Theme" as *;
 @use "Common/Utils" as *;
 @use "spacepack/build/variables" as *;
+@use "Touch/Base/Breakpoints" as breakpoint;
 
 .tile_info {
 	line-height: 1.6em;
@@ -762,5 +763,33 @@
 .tile--stub-filled {
 	.tiled-preview, .tile_descr_2l_wrap {
 		opacity: 0;
+	}
+}
+
+.tiles_wrapper--wide {
+	.tiled_item.tile,
+	.tiled_item.tile ~ .tiled_cap {
+		@media all and (min-width: 302px) {
+			width: 49.9%;
+		}
+
+		@media all and (min-width: 500px) {
+			width: 33%;
+		}
+
+		@media all and (min-width: breakpoint.$wide-layout) {
+			width: calc((100% - 3 * 16px) / 4);
+		}
+
+		@media all and (min-width: breakpoint.$extra-wide-layout) {
+			width: calc((100% - 4 * 16px) / 5);
+		}
+	}
+
+	.tiled_item.t360_360,
+	.tiled_item.t360_360 ~ .tiled_cap {
+		@media all and (min-width: 500px) and (max-width: breakpoint.$wide-layout - 1px) {
+			width: 24.9%;
+		}
 	}
 }

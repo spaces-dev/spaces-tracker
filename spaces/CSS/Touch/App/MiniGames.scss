@@ -99,12 +99,31 @@
 		}
 	}
 
+	&__identity {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		min-width: 0;
+	}
+
 	&__name {
 		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 		line-height: 1.4em;
+	}
+
+	&__tag {
+		flex-shrink: 0;
+		padding: 2px 7px;
+		border: 1px solid $chat-bot-command-badge-border-color;
+		border-radius: 999px;
+		font-size: 0.75em;
+		font-weight: bold;
+		line-height: 1;
+		color: $secondary-text-color;
+		background: $chat-bot-command-badge-bg;
 	}
 
 	&__elo {
@@ -393,7 +412,7 @@
 			height: 24px;
 		}
 
-		&__name {
+		&__identity {
 			grid-column: 2;
 			grid-row: 1;
 		}

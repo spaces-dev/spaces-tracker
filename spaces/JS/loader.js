@@ -47,6 +47,7 @@ __require_config		|	Конфиг загрузчика
 	let module_to_sort = {};
 	
 	let scripts_loaded = {};
+	let styles_loading = {};
 	let head_ref;
 	
 	let css_load_hook;
@@ -443,19 +444,23 @@ __require_config		|	Конфиг загрузчика
 				dark:	dark_asset_url
 			};
 			
+			let styles = [];
 			if (CSS_THEME == 'both') {
 				// Загружаем CSS сразу для всех тем
 				for (let theme in theme2url) {
 					let style = loadStyle(theme2url[theme], module_to_sort[name]);
 					style.setAttribute('data-theme', theme);
 					css_load_hook && css_load_hook(CSS_THEME, style);
+					styles.push(style);
 				}
 			} else {
 				// Загружаем CSS только для конкретной темы
 				let style = loadStyle(theme2url[CSS_THEME], module_to_sort[name]);
 				style.setAttribute('data-href', asset_url + "|" + dark_asset_url);
 				css_load_hook && css_load_hook(CSS_THEME, style);
+				styles.push(style);
 			}
+			styles_loading[name] = Promise.all(styles.map(waitStyleLoad));
 		} else {
 			let asset_url = getModuleUrl(BASE_URL, name, true);
 			loadScript(asset_url);
@@ -501,7 +506,7 @@ __require_config		|	Конфиг загрузчика
 	}
 	
 	// Загрузка списка стилей с ревизиями
-	function loadPageStyles(styles) {
+	function loadPageStyles(styles, callback) {
 		let styles_to_require = [];
 		for (let i = 0, l = styles.length; i < l; i++) {
 			let style = styles[i];
@@ -509,7 +514,10 @@ __require_config		|	Конфиг загрузчика
 			module_to_sort[style.file] = style.sort;
 			styles_to_require.push(style.file);
 		}
-		require(styles_to_require);
+		require(styles_to_require, () => {
+			let loading = styles_to_require.map((name) => styles_loading[module_to_chunk[name] || name]);
+			Promise.all(loading).then(callback);
+		});
 	}
 	
 	function findPrevStyle(head, sort) {
@@ -537,6 +545,12 @@ __require_config		|	Конфиг загрузчика
 	// Установка функции, которая вызывается для каждого загружаемого CSS
 	function setCassLoadHook(callback) {
 		css_load_hook = callback;
+	}
+	
+	function waitStyleLoad(link) {
+		return new Promise((resolve) => {
+			link.onload = link.onerror = resolve;
+		});
 	}
 	
 	// Загрузчик стилей

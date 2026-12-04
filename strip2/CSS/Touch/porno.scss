@@ -1,6 +1,7 @@
 @use "Common/Theme" as *;
 @use "Common/Utils" as *;
 @use "spacepack/build/variables" as *;
+@use "Touch/Base/Breakpoints" as breakpoint;
 
 /* Фон */
 .site-page {
@@ -58,6 +59,46 @@
 
 .ico_together {
 	margin-right: 0 !important;
+}
+
+$wide-layout-max-width: 1920px;
+$wide-layout-gutters: 200px;
+
+.root--wide-layout {
+	@media all and (min-width: breakpoint.$wide-layout) {
+		.site-page {
+			max-width: $wide-layout-max-width;
+			width: calc(100% - #{$wide-layout-gutters});
+		}
+
+		.page-layout--with-rightbar {
+			--layout-sidebar-width: 218px;
+
+			.page-layout__columns {
+				grid-template-columns: minmax(0, 1fr)
+			}
+
+			.page-layout__rightbar {
+				display: none
+			}
+
+			.ajax-loader {
+				left: $wide-layout-gutters * 0.5;
+				max-width: $wide-layout-max-width;
+				right: $wide-layout-gutters * 0.5;
+			}
+		}
+
+		#scroll_page {
+			max-width: 100px
+		}
+	}
+
+	@media all and (min-width: $wide-layout-max-width + $wide-layout-gutters) {
+		#scroll_page {
+			max-width: calc((100% - #{$wide-layout-max-width}) / 2)
+		}
+	}
 }
 
 /* line-list */
