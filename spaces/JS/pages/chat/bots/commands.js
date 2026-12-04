@@ -3,7 +3,6 @@ import $ from '../../../jquery';
 import Spaces from '../../../spacesLib';
 import { L } from '../../../core/l10n';
 import { html_wrap } from '../../../utils';
-import AttachSelector from '../../../widgets/attach_selector';
 import { getPopperById } from '../../../widgets/popper';
 
 const QUERY_REGEXP = /^\/([a-z_]{0,24}(@\S*)?)$/i;
@@ -31,6 +30,15 @@ const tpl = {
 	},
 };
 
+function formatRemainingTime(seconds) {
+	const hours = Math.floor(seconds / 3600);
+	const minutes = Math.floor((seconds % 3600) / 60);
+	const secondText = String(seconds % 60).padStart(2, '0');
+	if (hours > 0)
+		return `${hours}:${String(minutes).padStart(2, '0')}:${secondText}`;
+	return `${minutes}:${secondText}`;
+}
+
 module.on('componentpage', () => {
 	const form = document.getElementById('chat_msg_form');
 	const textarea = document.getElementById('text');
@@ -44,6 +52,16 @@ module.on('componentpage', () => {
 	let currentQuery = '';
 	let activeIndex = 0;
 	let previousValue = textarea.value;
+	const buttonGameTimer = document.getElementById('ai_bot_game_timer');
+
+	const updateGameTimers = () => {
+		for (const timer of [buttonGameTimer, ...list.querySelectorAll('.js-bot_game_timer')]) {
+			const seconds = Math.ceil(Number(timer.dataset.endsAt) - Date.now() / 1000);
+			timer.hidden = !(seconds > 0);
+			if (seconds > 0)
+				timer.textContent = formatRemainingTime(seconds);
+		}
+	};
 
 	const getQuery = () => {
 		const match = textarea.value.slice(0, textarea.selectionStart).match(QUERY_REGEXP);
@@ -70,8 +88,6 @@ module.on('componentpage', () => {
 		return findCommand(token) ? token : undefined;
 	};
 
-	const hasPicture = () => AttachSelector.getAttaches(form).some((file) => file.type == Spaces.TYPES.PICTURE);
-
 	const getMissingNeedError = () => {
 		const value = textarea.value.trim();
 		const token = value.match(/^\/[a-z_]+(@\S+)?(?=\s|$)/i)?.[0];
@@ -84,8 +100,6 @@ module.on('componentpage', () => {
 			return L('Напишите текст после команды.');
 		if (command.dataset.needsReply == 1 && !Number(form.elements.A_msg_id?.value))
 			return L('Ответьте этой командой на сообщение.');
-		if (command.dataset.needsPicture == 1 && !hasPicture())
-			return L('Прикрепите картинку к команде.');
 		return undefined;
 	};
 
@@ -105,7 +119,11 @@ module.on('componentpage', () => {
 		const commands = getVisibleCommands();
 		activeIndex = index;
 		commands.forEach((item, i) => item.classList.toggle('bot-command--active', i == index));
-		commands[index]?.scrollIntoView({ block: 'nearest' });
+		if (index == 0) {
+			list.querySelector('.js-bot_commands')?.scrollTo(0, 0);
+		} else {
+			commands[index]?.scrollIntoView({ block: 'nearest' });
+		}
 	};
 
 	const filterCommands = (query) => {
@@ -137,6 +155,8 @@ module.on('componentpage', () => {
 			return;
 		}
 		list.innerHTML = response.commands;
+		buttonGameTimer.dataset.endsAt = response.gameEndsAt || 0;
+		updateGameTimers();
 		if (popper.isOpen())
 			filterCommands(currentQuery);
 		updateHighlight();
@@ -173,6 +193,7 @@ module.on('componentpage', () => {
 			popper.close();
 			return;
 		}
+		textarea.focus();
 		showCommands('');
 	};
 
@@ -277,6 +298,7 @@ module.on('componentpage', () => {
 	$('#main').action('ai_bot_commands', toggleCommands);
 	$('#main').action('ai_bot_command', insertCommand);
 	loadCommands();
+	const gameTimersInterval = setInterval(updateGameTimers, 1000);
 
 	return () => {
 		textarea.removeEventListener('input', handleInput);
@@ -290,5 +312,6 @@ module.on('componentpage', () => {
 		form.removeEventListener('submit', handleSubmit);
 		popper.off('afterOpen', handlePopperOpen);
 		popper.off('afterClose', handlePopperClose);
+		clearInterval(gameTimersInterval);
 	};
 });

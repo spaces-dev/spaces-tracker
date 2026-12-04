@@ -18,6 +18,7 @@ import { addLoadingObject, finishLoadingObjects } from './widgets/mentions';
 
 let focusIntersectionObserver;
 let removeKeyboardOpenListener;
+let sendMessageRequest;
 
 var CHAT_REFRESH_INTERVAL = 30 * 1000;
 var tpl = {
@@ -123,7 +124,7 @@ var Chat = {
 		chat_params = $('#ChatPage').data();
 		messages_list = $('#messages_place');
 		
-		messages_queue = {ids: [], pag: false};
+		messages_queue = {ids: [], loading: [], pag: false};
 		last_refresh = {req: null, time: Date.now(), interval: null};
 		
 		if (notifications && chat_params)
@@ -381,7 +382,11 @@ var Chat = {
 				var mid = data.id || data.msg_id,
 					duplicate = ge('#msg' + mid);
 
-				if (!duplicate)
+				const isLoading = messages_queue.ids.includes(mid) || messages_queue.loading.includes(mid);
+				if (data.edit && !duplicate && !isLoading)
+					return;
+
+				if (!duplicate && !data.edit)
 					++chat_params.allcnt;
 
 				var pag = chat_params.allcnt < chat_params.maxcnt && chat_params.allcnt > 1 && chat_params.allcnt % chat_params.onpage == 1;
@@ -521,6 +526,9 @@ var Chat = {
 			last_refresh = null;
 		}
 
+		self.resetMsgQueue(true);
+		Spaces.cancelApi(sendMessageRequest);
+
 		if (focusIntersectionObserver) {
 			focusIntersectionObserver.disconnect();
 			focusIntersectionObserver = undefined;
@@ -608,7 +616,7 @@ var Chat = {
 		data.msg = att_sel.stripUrls(data.msg);
 		
 		data.CK = null;
-		Spaces.api("chat.sendMessage", data, function (res) {
+		sendMessageRequest = Spaces.api("chat.sendMessage", data, function (res) {
 			toggle_form_lock(false);
 			$('#chat_captcha').addClass('hide').empty();
 			if (res.code == 0) {
@@ -703,6 +711,7 @@ var Chat = {
 				return a - b;
 			});
 			self.resetMsgQueue();
+			messages_queue.loading = messages;
 			
 			// console.log("=> chat.getMessages(" + messages.join(", ") + ")" + (pag ? " ... with pagination" : ""));
 			
@@ -711,6 +720,7 @@ var Chat = {
 				Op: pag
 			}), function (res) {
 				messages_queue.request = false;
+				messages_queue.loading = [];
 				if (res.code == 0) {
 					var cnt = 0;
 					for (var i = 0; i < messages.length; ++i) {
@@ -759,6 +769,7 @@ var Chat = {
 		messages_queue.pag = false;
 		messages_queue.request = false;
 		messages_queue.ids = [];
+		messages_queue.loading = [];
 	},
 	refreshMessages: function (force) {
 		var self = this;

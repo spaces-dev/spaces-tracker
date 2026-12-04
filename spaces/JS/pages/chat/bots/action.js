@@ -57,6 +57,38 @@ export function showActionError(text) {
 	});
 }
 
+export async function runLinkAction(link, method, params, onDone) {
+	if ($(link).data('busy'))
+		return;
+
+	setLinkLoading(link, true);
+	const error = await runBotAction(method, params);
+	if (!link.isConnected)
+		return;
+	if (error) {
+		setLinkLoading(link, false);
+		showActionError(error);
+		return;
+	}
+	onDone();
+}
+
+export async function runToggleAction(e, method, params) {
+	e.preventDefault();
+	const { state, setState, setBusy } = e.detail;
+	setBusy(true);
+	const error = await runBotAction(method, {
+		Enabled: state ? 1 : 0,
+		...params,
+	});
+	setBusy(false);
+	if (error) {
+		setState(!state);
+		showActionError(error);
+	}
+	return error;
+}
+
 export async function saveToggle(e, method, params) {
 	e.preventDefault();
 	const { state, setState, setBusy } = e.detail;

@@ -942,6 +942,33 @@ i.i{
 	margin-top: 25px;
 }
 
+.progress-item--centered {
+	position: relative;
+
+	.progress-item__runner {
+		position: absolute;
+		top: 0;
+		left: 50%;
+	}
+
+	.progress-item__runner--negative {
+		right: 50%;
+		left: auto;
+		background: $red-text-color;
+	}
+
+	&:after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 50%;
+		width: 2px;
+		margin-left: -1px;
+		background: $secondary-text-color;
+	}
+}
+
 .progress-item__num{
 	color: $progress-bar-pct-text-color;
 	padding-left: 5px;
@@ -2972,6 +2999,11 @@ input[type="submit"].transpar{
 .bordered.red {
 	color: $bordered-red-color;
 	border: 1px solid $bordered-red-color;
+}
+
+.bordered.pink {
+	color: $bordered-pink-color;
+	border: 1px solid $bordered-pink-color;
 }
 
 .padd_right{

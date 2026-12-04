@@ -944,6 +944,12 @@ body .stnd-link_active:hover,
 		border: 1px solid $bordered-red-color;
 	}
 
+	/* Pink */
+	&.pink {
+		color: $bordered-pink-color;
+		border: 1px solid $bordered-pink-color;
+	}
+
 	/* Green */
 	&.on,
 	&.green,
