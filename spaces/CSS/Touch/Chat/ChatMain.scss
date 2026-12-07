@@ -836,6 +836,10 @@
 		}
 	}
 
+	&__private-notice {
+		color: $secondary-text-color;
+	}
+
 	a[name^="com"] {
 		scroll-margin: 100px;
 	}
