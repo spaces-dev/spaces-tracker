@@ -3,7 +3,7 @@ import $ from '../../../jquery';
 import { runBotAction, showActionError } from './action';
 
 module.on('componentpage', () => {
-	$('#main').action('ai_bot_publish', async function (e) {
+	$('#main').action('bot_publish', async function (e) {
 		e.preventDefault();
 		const button = this;
 		// FIXME: LikeSpace не засчитывает ответ в игре без упоминания бота или ответа на его сообщение.

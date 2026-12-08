@@ -296,7 +296,7 @@ module.on('componentpage', () => {
 	popper.on('afterOpen', handlePopperOpen);
 	popper.on('afterClose', handlePopperClose);
 	$('#main').action('ai_bot_commands', toggleCommands);
-	$('#main').action('ai_bot_command', insertCommand);
+	$('#main').action('bot_command', insertCommand);
 	loadCommands();
 	const gameTimersInterval = setInterval(updateGameTimers, 1000);
 

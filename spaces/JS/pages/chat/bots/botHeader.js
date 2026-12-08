@@ -18,11 +18,6 @@ async function loadMood(header) {
 	}
 	mood.innerHTML = response.widget;
 	initCortexGrid(mood.querySelector('.js-bot_cortex_grid'));
-	if (response.emoji) {
-		const emoji = header.querySelector('.js-bot_header_emoji');
-		emoji.textContent = response.emoji;
-		emoji.classList.remove('hide');
-	}
 }
 
 module.on('componentpage', () => {

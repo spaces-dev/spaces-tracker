@@ -4,7 +4,7 @@ import { runBotAction, showActionError } from './action';
 
 module.on('componentpage', () => {
 	$('#main')
-		.action('ai_bot_card_action', async function (e) {
+		.action('bot_card_action', async function (e) {
 			e.preventDefault();
 			const button = this;
 			const actions = button.closest('.js-bot_card_actions');
@@ -15,11 +15,17 @@ module.on('componentpage', () => {
 				Msg_id: button.dataset.msgId,
 				action_id: button.dataset.actionId,
 			});
-			actions.remove();
+			button.remove();
+			const rest = actions.querySelectorAll('button');
+			rest.forEach((item) => {
+				item.disabled = false;
+			});
+			if (!rest.length)
+				actions.remove();
 			if (error)
 				showActionError(error);
 		})
-		.action('ai_bot_card_say', function (e) {
+		.action('bot_card_say', function (e) {
 			e.preventDefault();
 			document.getElementById('text').value = this.dataset.text;
 			document.getElementById('mainSubmitForm').click();
