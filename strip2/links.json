@@ -920,6 +920,7 @@
   "/js/ru/touch/widgets/bonusCoins.js",
   "/js/ru/touch/widgets/categoriesList.js",
   "/js/ru/touch/widgets/chart.js",
+  "/js/ru/touch/widgets/collapsedQuote.js",
   "/js/ru/touch/widgets/cookie-banner.js",
   "/js/ru/touch/widgets/dialog.js",
   "/js/ru/touch/widgets/files/thumb-guard.js",

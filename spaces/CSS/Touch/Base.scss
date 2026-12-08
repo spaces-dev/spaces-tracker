@@ -721,6 +721,58 @@ body .strong_clicked:active{
 	word-wrap: break-word;
 	margin: 10px 0;
 	color: $default-text-color;
+
+	&--collapsible {
+		position: relative;
+		padding-right: 32px;
+		transition: max-height 0.2s ease;
+	}
+
+	&--collapsed {
+		max-height: 6em;
+		cursor: pointer;
+
+		&::after {
+			content: '';
+			position: absolute;
+			right: 0;
+			bottom: 0;
+			left: 0;
+			height: 3em;
+			background: linear-gradient(to bottom, rgba($bubble-bg, 0), $bubble-bg);
+			pointer-events: none;
+		}
+	}
+
+	&__toggle {
+		position: absolute;
+		right: 6px;
+		bottom: 6px;
+		z-index: 1;
+		width: 20px;
+		height: 20px;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+
+		&::before {
+			content: '';
+			display: block;
+			width: 7px;
+			height: 7px;
+			margin: 3px auto 0;
+			border-right: 2px solid $inline-link-darkblue-color;
+			border-bottom: 2px solid $inline-link-darkblue-color;
+			transform: rotate(45deg);
+			transition: transform 0.2s ease, margin 0.2s ease;
+		}
+	}
+
+	&--collapsible:not(&--collapsed) &__toggle::before {
+		margin-top: 7px;
+		transform: rotate(-135deg);
+	}
 }
 
 .shared__info {

@@ -386,7 +386,7 @@ export function getPlaceholderSeed(botId) {
 	};
 }
 
-export function resolveActiveZones(seed, chatMood) {
+function resolveActiveZones(seed, chatMood) {
 	if (chatMood && chatMood.activeZones.length)
 		return [...chatMood.activeZones];
 

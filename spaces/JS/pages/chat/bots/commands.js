@@ -155,7 +155,7 @@ module.on('componentpage', () => {
 			return;
 		}
 		list.innerHTML = response.commands;
-		buttonGameTimer.dataset.endsAt = response.gameEndsAt || 0;
+		buttonGameTimer.dataset.endsAt = list.querySelector('.js-bot_game_timer')?.dataset.endsAt || 0;
 		updateGameTimers();
 		if (popper.isOpen())
 			filterCommands(currentQuery);

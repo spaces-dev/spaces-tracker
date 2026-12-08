@@ -240,6 +240,18 @@
 		white-space: nowrap;
 		text-overflow: ellipsis;
 	}
+
+	&__mood-icon {
+		display: inline-block;
+		width: 23px;
+		height: 23px;
+		margin-right: 2px;
+		vertical-align: middle;
+	}
+}
+
+.bot-mood-button {
+	border-color: currentColor;
 }
 
 .bot-relationship-hero {
@@ -377,42 +389,29 @@
 }
 
 .bot-micro-cortex {
-	display: inline-grid;
-	grid-template-columns: repeat(2, 3px);
-	align-content: center;
-	justify-content: center;
-	gap: 2px;
-	box-sizing: border-box;
-	width: 16px;
-	height: 16px;
 	margin-right: 3px;
 	margin-left: 2px;
-	border: 1px solid transparent;
-	border-radius: 4px;
-	background: $chat-bot-micro-cortex-bg;
 	vertical-align: text-top;
 
 	&--pending {
+		color: $secondary-text-color;
+
+		.bot-micro-cortex__bg {
+			stroke: none;
+		}
+
+		.bot-micro-cortex__glow {
+			display: none;
+		}
+
 		.bot-micro-cortex__dot {
-			background: $secondary-text-color;
-			box-shadow: none;
 			opacity: 0.5;
 			animation: none;
 		}
 	}
 
 	&__dot {
-		width: 3px;
-		height: 3px;
-		border-radius: 1px;
-		background: var(--cortex-color);
-
-		&--dim {
-			opacity: 0.35;
-		}
-
 		&--pulse {
-			box-shadow: 0 0 4px var(--cortex-color);
 			animation: bot-cortex-pulse 2.4s ease-in-out infinite;
 		}
 	}
