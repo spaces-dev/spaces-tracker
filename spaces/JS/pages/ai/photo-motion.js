@@ -72,7 +72,9 @@ function initForm() {
 	if (!form.length)
 		return;
 
-	let photoIsNSFW = false;
+	const nsfwInput = form.find('input[type="hidden"][name="Nsfw"]');
+	let photoIsNSFW = !!+nsfwInput.val();
+	let nsfwCheckSeq = 0;
 
 	const validateForm = () => {
 		const params = Url.serializeForm(form);
@@ -96,7 +98,44 @@ function initForm() {
 		submitButton.prop("disabled", errorsCount > 0);
 	};
 
+	const setAudioLocked = (locked) => {
+		const audioInput = form[0].querySelector('input[name="Audio"]');
+		if (!audioInput)
+			return;
+		const label = audioInput.closest('.js-checkbox') || audioInput.closest('label');
+		const descr = label && label.querySelector('.form-checkbox__descr');
+
+		if (locked)
+			audioInput.setAttribute('disabled', 'disabled');
+		else
+			audioInput.removeAttribute('disabled');
+		if (label)
+			label.classList.toggle('form-checkbox--is-disabled', locked);
+
+		if (!locked)
+			return;
+
+		audioInput.checked = false;
+		if (label) {
+			label.classList.remove('form-checkbox_checked');
+			label.classList.add('form-checkbox_w_descr');
+		}
+		if (descr) {
+			descr.textContent = L('Недоступно для файлов 18+.');
+			descr.classList.remove('hide');
+		}
+	};
+
 	const checkNSFW = async () => {
+		// Выбор другого файла не должен принимать ответ проверки предыдущего.
+		const seq = ++nsfwCheckSeq;
+
+		if (photoIsNSFW) {
+			setAudioLocked(true);
+			validateForm();
+			return;
+		}
+
 		const params = Url.serializeForm(form);
 		const fileId = +params.Fid;
 		const fileType = params.Ftype ? +params.Ftype : Spaces.TYPES.PICTURE;
@@ -106,8 +145,13 @@ function initForm() {
 			Type: fileType,
 			Id: fileId,
 		});
+		if (seq !== nsfwCheckSeq)
+			return;
+
 		photoIsNSFW = response.code === 0 && response.is_nsfw;
-		form.find('input[type="hidden"][name="Nsfw"]').val(photoIsNSFW ? 1 : 0);
+		nsfwInput.val(photoIsNSFW ? 1 : 0);
+		if (photoIsNSFW)
+			setAudioLocked(true);
 		validateForm();
 	};
 
@@ -146,6 +190,11 @@ function initForm() {
 		if (!audioDescr)
 			return;
 
+		if (photoIsNSFW) {
+			setAudioLocked(true);
+			return;
+		}
+
 		const duration = +params.Duration || 0;
 		const withAudio = +audioCostPerSecond[params.resolution] || 0;
 		const silent = +costPerSecond[params.resolution] || 0;
@@ -165,7 +214,14 @@ function initForm() {
 		audioLabel.classList.toggle('form-checkbox_w_descr', costDiff > 0);
 	};
 
-	form.on('picturePicker:select', () => checkNSFW());
+	form.on('picturePicker:select', () => {
+		// Новый файл: прошлый вердикт и блокировка озвучки к нему не относятся.
+		photoIsNSFW = false;
+		nsfwInput.val(0);
+		setAudioLocked(false);
+		updateDescriptions();
+		checkNSFW();
+	});
 	checkNSFW();
 
 	form.on('change input', 'input, textarea, select', () => updateCost());

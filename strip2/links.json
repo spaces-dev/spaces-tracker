@@ -932,6 +932,7 @@
   "/js/ru/touch/widgets/maximizableBlock.js",
   "/js/ru/touch/widgets/mentions.js",
   "/js/ru/touch/widgets/newEvents.js",
+  "/js/ru/touch/widgets/poll.js",
   "/js/ru/touch/widgets/popper.js",
   "/js/ru/touch/widgets/reactions.js",
   "/js/ru/touch/widgets/recaptcha.js",

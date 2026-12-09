@@ -8,7 +8,7 @@ import AttachSelector from './widgets/attach_selector';
 import './form_tools';
 import './colorpicker';
 import { html_wrap, extend, tick, html_unwrap, base_domain, set_caret_pos } from './utils';
-import { L } from './core/l10n';
+import { L, plural } from './core/l10n';
 import { closeAllPoppers } from './widgets/popper';
 
 /*
@@ -265,11 +265,13 @@ var tpl = {
 	counter: function (data) {
 		if (data.old) {
 			return	'<span class="right grey">' +
-						'<span class="js-bb_counter">0</span> / ' + data.maxlength +
+						'<span class="js-bb_counter_total"><span class="js-bb_counter">0</span> / ' + data.maxlength + '</span>' +
+						'<span class="js-bb_counter_missing hide"></span>' +
 					'</span>';
 		} else {
 			return	'<span class="right cntBl' + (data.hide ? ' hide' : '') + '" style="display:none">' +
-						'<span class="js-bb_counter">0</span> / ' + data.maxlength +
+						'<span class="js-bb_counter_total"><span class="js-bb_counter">0</span> / ' + data.maxlength + '</span>' +
+						'<span class="js-bb_counter_missing hide"></span>' +
 					'</span>';
 		}
 	},
@@ -373,7 +375,7 @@ function Toolbar(el, opts) {
 		minlength = el.data("minlength") || el.attr("minlength") || 0,
 		lengthCounterThreshold = el.data("lengthCounterThreshold") ?? 80,
 		last_selection,
-		bb_menu, smiles_menu, counter, bb_more, bb_toggle,
+		bb_menu, smiles_menu, counter, counter_wrap, counter_total, counter_missing, bb_more, bb_toggle,
 		current_menu, current_menu_opener,
 		expanded = false,
 		last_items_on_line = 0,
@@ -501,14 +503,16 @@ function Toolbar(el, opts) {
 
 			if (!counter.text().trim().length || !counter.length) {
 				// Счётчик символов
-				counter = $(tpl.counter({
+				counter_wrap = $(tpl.counter({
 					id: id,
 					old: old_widget,
 					maxlength: maxlength,
 					hide: opts.hideCounter
 				}));
-				old_widget ? toolbar.append(counter) : el.after(counter);
-				counter = counter.find('.js-bb_counter');
+				old_widget ? toolbar.append(counter_wrap) : el.after(counter_wrap);
+				counter_total = counter_wrap.find('.js-bb_counter_total');
+				counter_missing = counter_wrap.find('.js-bb_counter_missing');
+				counter = counter_wrap.find('.js-bb_counter');
 			} else {
 				counter_last_text = counter.html() + " ";
 			}
@@ -629,9 +633,14 @@ function Toolbar(el, opts) {
 					counter[0].parentNode.style.display = '';
 				}
 			} else {
+				const missing = getMissingLength(text_length);
 				counter[0].innerHTML = text_length;
-				counter[0].style.color = isLengthError(text_length) ? 'red' : '';
-				counter[0].parentNode.style.display = isCounterVisible(text_length) ? '' : 'none';
+				counter[0].style.color = text_length > maxlength ? 'red' : '';
+				counter_total.toggleClass('hide', missing > 0);
+				counter_missing.toggleClass('hide', missing <= 0);
+				if (missing > 0)
+					updateMissingHint(text_length, missing);
+				counter_wrap[0].style.display = isCounterVisible(text_length) ? '' : 'none';
 			}
 		}
 	}
@@ -642,7 +651,27 @@ function Toolbar(el, opts) {
 		return minlength > 1 && text_length < minlength;
 	}
 
+	function getMissingLength(text_length) {
+		return minlength > 1 ? Math.max(0, minlength - text_length) : 0;
+	}
+
+	function updateMissingHint(text_length, missing) {
+		const is_error = !text_input_focused && text_length > 0;
+		let text;
+		if (!text_length) {
+			text = plural(minlength, { one: 'Минимум # символ', few: 'Минимум # символа', other: 'Минимум # символов' });
+		} else if (is_error) {
+			text = plural(missing, { one: 'Нужно ещё # символ', few: 'Нужно ещё # символа', other: 'Нужно ещё # символов' });
+		} else {
+			text = plural(missing, { one: 'Ещё # символ', few: 'Ещё # символа', other: 'Ещё # символов' });
+		}
+		counter_missing.text(text).toggleClass('red', is_error);
+		counter_missing[0].style.fontWeight = is_error ? 'bold' : '';
+	}
+
 	function isCounterVisible(text_length) {
+		if (getMissingLength(text_length))
+			return true;
 		if (!text_input_focused)
 			return false;
 		if (isLengthError(text_length))

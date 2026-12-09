@@ -106,7 +106,7 @@
 	--reaction-selected-icon-color: var(--reaction-selected-text);
 
 	&--variant-message {
-		&[data-count="0"] {
+		&[data-count="0"]:not(.reactions-list--has-suggested) {
 			display: none;
 		}
 	}

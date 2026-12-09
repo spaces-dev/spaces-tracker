@@ -912,6 +912,9 @@ var Chat = {
 
 function getPlainText(element) {
 	const copy = element.cloneNode(true);
+	copy.querySelectorAll('script').forEach((script) => {
+		script.remove();
+	});
 	copy.querySelectorAll('img[alt]').forEach((img) => {
 		img.replaceWith(img.alt);
 	});

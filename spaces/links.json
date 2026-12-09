@@ -914,6 +914,7 @@
   "/js/touch/widgets/maximizableBlock.js",
   "/js/touch/widgets/mentions.js",
   "/js/touch/widgets/newEvents.js",
+  "/js/touch/widgets/poll.js",
   "/js/touch/widgets/popper.js",
   "/js/touch/widgets/reactions.js",
   "/js/touch/widgets/recaptcha.js",
