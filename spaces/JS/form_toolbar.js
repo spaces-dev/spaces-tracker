@@ -633,13 +633,16 @@ function Toolbar(el, opts) {
 					counter[0].parentNode.style.display = '';
 				}
 			} else {
-				const missing = getMissingLength(text_length);
+				const missing = minlength > 1 ? minlength - text_length : 0;
 				counter[0].innerHTML = text_length;
 				counter[0].style.color = text_length > maxlength ? 'red' : '';
 				counter_total.toggleClass('hide', missing > 0);
 				counter_missing.toggleClass('hide', missing <= 0);
-				if (missing > 0)
-					updateMissingHint(text_length, missing);
+				if (missing > 0) {
+					counter_missing.text(text_length ?
+						plural(missing, { one: 'Не хватает # символа', other: 'Не хватает # символов' }) :
+						plural(minlength, { one: 'Минимум # символ', few: 'Минимум # символа', other: 'Минимум # символов' }));
+				}
 				counter_wrap[0].style.display = isCounterVisible(text_length) ? '' : 'none';
 			}
 		}
@@ -651,27 +654,7 @@ function Toolbar(el, opts) {
 		return minlength > 1 && text_length < minlength;
 	}
 
-	function getMissingLength(text_length) {
-		return minlength > 1 ? Math.max(0, minlength - text_length) : 0;
-	}
-
-	function updateMissingHint(text_length, missing) {
-		const is_error = !text_input_focused && text_length > 0;
-		let text;
-		if (!text_length) {
-			text = plural(minlength, { one: 'Минимум # символ', few: 'Минимум # символа', other: 'Минимум # символов' });
-		} else if (is_error) {
-			text = plural(missing, { one: 'Нужно ещё # символ', few: 'Нужно ещё # символа', other: 'Нужно ещё # символов' });
-		} else {
-			text = plural(missing, { one: 'Ещё # символ', few: 'Ещё # символа', other: 'Ещё # символов' });
-		}
-		counter_missing.text(text).toggleClass('red', is_error);
-		counter_missing[0].style.fontWeight = is_error ? 'bold' : '';
-	}
-
 	function isCounterVisible(text_length) {
-		if (getMissingLength(text_length))
-			return true;
 		if (!text_input_focused)
 			return false;
 		if (isLengthError(text_length))

@@ -1,6 +1,7 @@
 import module from 'module';
 import $ from '../../../jquery';
 import Spaces from '../../../spacesLib';
+import * as pushstream from '../../../core/lp';
 import { L } from '../../../core/l10n';
 import { html_wrap } from '../../../utils';
 import { getPopperById } from '../../../widgets/popper';
@@ -284,6 +285,14 @@ module.on('componentpage', () => {
 
 	const handlePopperClose = () => buttonIcon.classList.replace('ico_chat_robot_black', 'ico_chat_robot');
 
+	const handlePushstreamMessage = (message) => {
+		if (message.act != pushstream.TYPES.AI_BOT_GAME_CHANGED)
+			return;
+		if (message.room_id != popper.element().dataset.roomId)
+			return;
+		loadCommands();
+	};
+
 	textarea.addEventListener('input', handleInput);
 	textarea.addEventListener('click', updateCommands);
 	textarea.addEventListener('keydown', handleKeydown);
@@ -295,6 +304,7 @@ module.on('componentpage', () => {
 	form.addEventListener('submit', handleSubmit);
 	popper.on('afterOpen', handlePopperOpen);
 	popper.on('afterClose', handlePopperClose);
+	pushstream.on('message', 'ai_bot_commands', handlePushstreamMessage);
 	$('#main').action('ai_bot_commands', toggleCommands);
 	$('#main').action('bot_command', insertCommand);
 	loadCommands();
@@ -312,6 +322,7 @@ module.on('componentpage', () => {
 		form.removeEventListener('submit', handleSubmit);
 		popper.off('afterOpen', handlePopperOpen);
 		popper.off('afterClose', handlePopperClose);
+		pushstream.off('message', 'ai_bot_commands');
 		clearInterval(gameTimersInterval);
 	};
 });

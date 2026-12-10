@@ -109,6 +109,8 @@ module.on("componentpage", () => {
 	};
 
 	gameSelector.on('beforeOpen', () => {
+		if (Spaces.params.nid)
+			Spaces.api("app.enter", { App_id: gameSelector.element().dataset.appId });
 		const excludeGames = JSON.parse(gameButton.dataset.excludeGames ?? `[]`);
 		const includeGames = JSON.parse(gameButton.dataset.includeGames ?? `[]`);
 		const hideOffline = JSON.parse(gameButton.dataset.hideOffline ?? `[]`);

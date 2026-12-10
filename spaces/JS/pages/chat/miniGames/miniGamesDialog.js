@@ -228,6 +228,8 @@ function initMiniGames() {
 
 function handleDialogBeforeOpen(e) {
 	miniGamesDialog = e.detail.dialog;
+	if (Spaces.params.nid)
+		Spaces.api("app.enter", { App_id: miniGamesDialog.element().dataset.appId });
 	paymentForm = useMiniGamesPayment(port, miniGamesDialog.$content());
 
 	const iframe = document.createElement('iframe');
