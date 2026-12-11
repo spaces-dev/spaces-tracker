@@ -216,7 +216,7 @@ var mailCore = {
 			query.Contact = contact;
 		}
 
-		if (settings.search)
+		if (mail_params.search)
 			query.Search = 1;
 		
 		last_refresh.req = Spaces.api("mail.getMessages", query, function(data) {
@@ -1471,8 +1471,7 @@ var mailServices = {
 			mailServices.router({
 				refresh: true,
 				onSuccess: data.onSuccess,
-				onError: data.onError,
-				search: true
+				onError: data.onError
 			});
 		};
 		
@@ -2636,10 +2635,9 @@ var mailServices = {
 	
 	restoreCheckBoxes: function () {
 		const checkedChekboxesToRestore = [...checkedChekboxes];
+		mailServices.resetSelection();
 		if (!checkedChekboxesToRestore.length)
 			return;
-
-		mailServices.resetSelection();
 	   
 		$('.js-mail_contact_checkbox input').each(function() {
 			var el = $(this), id = el.data('id');
@@ -2656,6 +2654,7 @@ var mailServices = {
 		$('.js-mail_contact_checkbox input:checked').each(function() {
 			$(this).parent().click();
 		});
+		mailServices.checkButtons(false);
 	},
 
 	checkButtons : function(enabled) {

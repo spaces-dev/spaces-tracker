@@ -349,6 +349,7 @@ a.light_service_link, a.lsl, .lit{
 	max-width: 100%;
 
 	&:not(.hidden-text--open) {
+		overflow: hidden;
 		-webkit-clip-path: inset(0 round 0.25em);
 		clip-path: inset(0 round 0.25em);
 		color: transparent;

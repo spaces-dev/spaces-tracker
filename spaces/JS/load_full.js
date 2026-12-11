@@ -14,7 +14,7 @@ module.on("componentpage", function () {
 		
 		var el = $(this),
 			data = el.data(),
-			subject = $('#subject_' + data.id),
+			subject = el.closest('.js-topic_body'),
 			spinner = subject.find('.js-load_full_spinner');
 		
 		var fallback = function () {
@@ -23,7 +23,7 @@ module.on("componentpage", function () {
 		};
 		
 		spinner.removeClass('hide');
-		Spaces.api("diary.getFullSubject", {Id: data.id, CK: null, Link_id: data.link_id, page: data.page, Visit: data.visit}, function (res) {
+		Spaces.api(data.method, data.params, function (res) {
 			if (res.code == 0) {
 				subject.fastHtml(res.full_subject);
 			} else {
