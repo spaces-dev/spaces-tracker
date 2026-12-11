@@ -56,7 +56,7 @@ export interface TrackerConfig {
   RequestHeaders: Record<string, string>
   Concurrency: number
   IconsPath: string
-  LinksPath: string
+  AssetsPath: string
   RevisionsPath: string
   GitDiffExclude: string[]
   Models: string[]

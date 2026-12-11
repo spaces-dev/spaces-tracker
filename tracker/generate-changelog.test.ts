@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   buildChangelogHtml,
   formatTable,
+  richHtmlToPlainText,
+  sanitizeRichHtml,
   splitTelegramMessage,
 } from './generate-changelog.ts'
 import type { SourcemapFile, Stats } from './types.ts'
@@ -55,6 +57,7 @@ describe('buildChangelogHtml', () => {
 
     expect(html).toContain('<h4>Added files: 1</h4>')
     expect(html).toContain('<h4>Failed downloads: 1</h4>')
+    expect(html).not.toContain('Removed files')
     expect(html).not.toMatch(/<h4>Added files: 1<h4>/)
     expect(html).not.toMatch(/<h4>Failed downloads: 1<h4>/)
   })
@@ -65,6 +68,8 @@ describe('buildChangelogHtml', () => {
       changed: [
         sourcemapFile('spaces/JS/chat.js'),
       ],
+    }, {
+      commitSha: 'abc123',
     })
 
     expect(html).toContain('<table bordered>')
@@ -74,11 +79,75 @@ describe('buildChangelogHtml', () => {
   })
 })
 
+describe('removed files', () => {
+  it('берёт список из git, а не stats.removed, и ссылается на parent SHA', () => {
+    const html = buildChangelogHtml({
+      ...emptyStats(),
+      removed: ['/js/chat.js'],
+      changed: [
+        sourcemapFile('spaces/JS/chat.js'),
+      ],
+    }, {
+      removed: ['kinotam/JS/chat.js'],
+      commitSha: 'fff999aaa',
+      parentSha: 'abc123def',
+      summary: '<p>Суть</p><ul><li>снесли <code>chat.js</code></li></ul>',
+      model: 'test-model',
+    })
+
+    expect(html).toContain('<h4>Removed files: 1</h4>')
+    expect(html).toContain('blob/fff999aaa/spaces/JS/chat.js')
+    expect(html).toContain('blob/abc123def/kinotam/JS/chat.js')
+    expect(html).toContain('>kinotam/JS/chat.js</a>')
+    expect(html).not.toContain('<s>')
+    expect(html).not.toContain('/js/chat.js')
+    expect(html).not.toContain('blob/master/kinotam/JS/chat.js')
+    expect(html.indexOf('<h4>Changed')).toBeLessThan(html.indexOf('<h4>Removed'))
+    expect(html.indexOf('<h4>Removed')).toBeLessThan(html.indexOf('<details'))
+  })
+})
+
+describe('sanitizeRichHtml', () => {
+  it('оставляет разрешённые теги и вырезает ссылки со скриптами', () => {
+    const html = sanitizeRichHtml([
+      '<script>alert(1)</script>',
+      '<ul>',
+      '<li><b onclick="x">kinotam:</b> <a href="https://evil.example">текст</a> <code>a > b</code></li>',
+      '</ul>',
+    ].join(''))
+
+    expect(html).toContain('<ul><li><b>kinotam:</b> текст <code>a &gt; b</code></li></ul>')
+    expect(html).not.toContain('<a')
+    expect(html).not.toContain('<script')
+    expect(html).not.toContain('alert(1)')
+    expect(html).not.toContain('onclick')
+  })
+
+  it('оборачивает голый текст в абзац', () => {
+    expect(sanitizeRichHtml('просто текст > diff')).toBe('<p>просто текст &gt; diff</p>')
+  })
+
+  it('снимает html-ограждение', () => {
+    expect(sanitizeRichHtml('```html\n<p>суть</p>\n```')).toBe('<p>суть</p>')
+  })
+})
+
+describe('richHtmlToPlainText', () => {
+  it('снимает теги и не оставляет html-сущности', () => {
+    const plain = richHtmlToPlainText('<p>a &gt; b</p><ul><li><code>chat.js</code></li></ul>')
+
+    expect(plain).toContain('a > b')
+    expect(plain).toContain('- chat.js')
+    expect(plain).not.toContain('<')
+    expect(plain).not.toContain('&gt;')
+  })
+})
+
 describe('formatTable', () => {
   it('экранирует спецсимволы в href', () => {
     const html = formatTable([
       { path: 'spaces/JS/a&b".js', size: '10 B' },
-    ])
+    ], { commitSha: 'abc123' })
     const href = html.match(/href="([^"]*)"/)?.[1]
 
     expect(href).toContain('&amp;')
@@ -107,7 +176,7 @@ describe('splitTelegramMessage', () => {
   it('после сплита каждый кусок таблицы имеет open/close', () => {
     const html = [
       '<h4>Changed files: 250</h4>',
-      formatTable(manyRows(250)),
+      formatTable(manyRows(250), { commitSha: 'abc123' }),
     ].join('\n')
 
     expect(html.length).toBeGreaterThan(30_000)

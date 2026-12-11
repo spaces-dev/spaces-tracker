@@ -17,6 +17,6 @@ export async function commitAndPush(message: string) {
   await execCmd('git', ['commit', '-m', message])
   await execCmd('git', ['push'])
 
-  const { stdout: sha } = await execCmd('git', ['rev-parse', '--short', 'HEAD'])
+  const { stdout: sha } = await execCmd('git', ['rev-parse', 'HEAD'])
   return sha.trim()
 }

@@ -96,6 +96,29 @@ export function compareFileSize(beforeBytes: number, afterBytes: number): string
   return `${afterFormatted} (${sign}${diffFormatted})`
 }
 
+export async function getDeletedFiles(): Promise<{ paths: string[], parentSha: string }> {
+  try {
+    const { stdout: names } = await execCmd('git', [
+      'diff',
+      '--name-only',
+      '--diff-filter=D',
+      'HEAD',
+    ])
+    const { stdout: sha } = await execCmd('git', ['rev-parse', 'HEAD'])
+
+    return {
+      paths: names.split('\n').map(line => line.trim()).filter(Boolean),
+      parentSha: sha.trim(),
+    }
+  } catch (error) {
+    console.error('Failed to get deleted files', error)
+    return {
+      paths: [],
+      parentSha: '',
+    }
+  }
+}
+
 export async function getGitDiff() {
   try {
     await execCmd('git', ['add', '-N', '.'])

@@ -7,6 +7,7 @@ import { requestRevisions } from './request-revisions.ts'
 import { requestSourcemaps } from './request-sourcemaps.ts'
 import { trackerStats } from './stats.ts'
 import { sendNotifications } from './telegram.ts'
+import { getDeletedFiles } from './utils.ts'
 
 try {
   loadEnvFile()
@@ -38,7 +39,8 @@ for (const source of sources) {
 }
 
 const stats = trackerStats.stats
-if (stats.isNotChanged) {
+const deleted = await getDeletedFiles()
+if (stats.isNotChanged && deleted.paths.length === 0) {
   console.log('No files changed in any source. Exiting without commit.')
   process.exit(0)
 }
@@ -46,7 +48,7 @@ if (stats.isNotChanged) {
 const changelog = await generateChangelog(stats)
 const commitSha = await commitAndPush(changelog.commitMessage)
 if (commitSha) {
-  await sendNotifications(commitSha, changelog.telegramMessage)
+  await sendNotifications(commitSha, changelog.renderTelegramMessage(commitSha))
 } else {
   console.log('No git changes detected.')
 }

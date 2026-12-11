@@ -77,10 +77,10 @@ class RequestRevisions {
       await fs.mkdir(path.dirname(revisionsPath), { recursive: true })
       await writeJson(revisionsPath, res.revisions)
 
-      const linksPath = path.join(source.name, Config.LinksPath)
+      const assetsPath = path.join(source.name, Config.AssetsPath)
       let currentLinks: string[]
       try {
-        currentLinks = await readJson<string[]>(linksPath)
+        currentLinks = await readJson<string[]>(assetsPath)
       } catch {
         currentLinks = []
       }
@@ -89,7 +89,7 @@ class RequestRevisions {
         trackerStats.computeRemovedLinks(res.links, currentLinks)
       }
 
-      await writeJson(linksPath, res.links)
+      await writeJson(assetsPath, res.links)
     }
 
     return {
