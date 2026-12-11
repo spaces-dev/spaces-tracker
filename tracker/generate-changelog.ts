@@ -119,7 +119,9 @@ export function buildChangelogHtml(
   }
 
   if (summary?.summary) {
-    lines.push(`${DETAILS_OPEN}<summary>${summary.model ? `Summary (${summary.model})` : 'Summary'}</summary>`)
+    lines.push(`${DETAILS_OPEN}<summary>${summary.model
+      ? `Summary (${summary.model})`
+      : 'Summary'}</summary>`)
     lines.push(summary.summary.trim())
     lines.push(DETAILS_CLOSE)
   }
@@ -132,7 +134,9 @@ export async function generateChangelog(stats: Stats) {
   const { summary, model } = await generateAiSummary(diff)
   const commitMessage = `chore: Changed ${stats.changed.length + stats.added.length} files
 
-${model ? `Summary: ${model}` : 'Summary'}
+${model
+  ? `Summary: ${model}`
+  : 'Summary'}
 ${summary}
   `
 
@@ -165,12 +169,25 @@ export function formatTable(rows: TableRow[]) {
   const bodyRows = rows.map((row) => {
     const fileUrl = encodeURI(`${REPO_URL}${row.path}`)
     const fileCell = `<td><a href="${escapeHtmlAttr(fileUrl)}">${escapeHtml(row.path)}</a></td>`
-    const sizeCell = hasSize ? `<td>${row.size ? escapeHtml(row.size) : ''}</td>` : ''
-    const dateCell = hasDate ? `<td>${row.date ? escapeHtml(row.date) : ''}</td>` : ''
+    const sizeCell = hasSize
+      ? `<td>${row.size
+        ? escapeHtml(row.size)
+        : ''}</td>`
+      : ''
+    const dateCell = hasDate
+      ? `<td>${row.date
+        ? escapeHtml(row.date)
+        : ''}</td>`
+      : ''
     return `<tr>${fileCell}${sizeCell}${dateCell}</tr>`
   })
 
-  return [TABLE_OPEN, headerRow, ...bodyRows, TABLE_CLOSE].join('\n')
+  return [
+    TABLE_OPEN,
+    headerRow,
+    ...bodyRows,
+    TABLE_CLOSE,
+  ].join('\n')
 }
 
 function getClosingTag(openTag: string) {

@@ -39,8 +39,18 @@ describe('buildChangelogHtml', () => {
   it('закрывает h4 у Added и Failed', () => {
     const html = buildChangelogHtml({
       ...emptyStats(),
-      added: [sourcemapFile('spaces/JS/new.js', { isAdded: true, isChanged: false })],
-      failed: [{ path: 'spaces/JS/broken.js', error: 'timeout' }],
+      added: [
+        sourcemapFile('spaces/JS/new.js', {
+          isAdded: true,
+          isChanged: false,
+        }),
+      ],
+      failed: [
+        {
+          path: 'spaces/JS/broken.js',
+          error: 'timeout',
+        },
+      ],
     })
 
     expect(html).toContain('<h4>Added files: 1</h4>')
@@ -52,7 +62,9 @@ describe('buildChangelogHtml', () => {
   it('рендерит таблицу с bordered и строками на отдельных линиях', () => {
     const html = buildChangelogHtml({
       ...emptyStats(),
-      changed: [sourcemapFile('spaces/JS/chat.js')],
+      changed: [
+        sourcemapFile('spaces/JS/chat.js'),
+      ],
     })
 
     expect(html).toContain('<table bordered>')

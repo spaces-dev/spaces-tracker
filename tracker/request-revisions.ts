@@ -115,7 +115,10 @@ class RequestRevisions {
       .map(([filePath, hash]) => [`/css/custom/${filePath}`, hash]) as RevisionAssets
 
     const linksGroup: Record<string, string[]> = {}
-    for (const [link, hash] of [...js, ...css]) {
+    for (const [link, hash] of [
+      ...js,
+      ...css,
+    ]) {
       if (!linksGroup[hash]) linksGroup[hash] = []
       linksGroup[hash].push(link)
     }

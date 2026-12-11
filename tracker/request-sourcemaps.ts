@@ -147,7 +147,9 @@ export async function requestSourcemaps(
     }
 
     if (result) {
-      const status = result.error ? `❌ ${result.error}` : '✅'
+      const status = result.error
+        ? `❌ ${result.error}`
+        : '✅'
       console.log(`${status} ${result.path} (${index + 1}/${countAssets})`)
     }
 

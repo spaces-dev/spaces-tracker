@@ -15,10 +15,9 @@ export async function concurrentWorker<Item, Result>(
     }
   }
 
-  const workers = Array.from(
-    { length: Math.min(Config.Concurrency, items.length) },
-    () => runWorker(),
-  )
+  const workers = Array.from({
+    length: Math.min(Config.Concurrency, items.length),
+  }, () => runWorker())
 
   await Promise.all(workers)
   return results

@@ -89,7 +89,9 @@ export function compareFileSize(beforeBytes: number, afterBytes: number): string
 
   const diffAbs = Math.abs(diff)
   const diffFormatted = formatFileSize(diffAbs)
-  const sign = diff > 0 ? '+' : '-'
+  const sign = diff > 0
+    ? '+'
+    : '-'
 
   return `${afterFormatted} (${sign}${diffFormatted})`
 }
