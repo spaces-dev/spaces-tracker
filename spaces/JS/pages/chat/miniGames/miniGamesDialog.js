@@ -5,6 +5,7 @@ import { useIframePort } from "./iframePort";
 import { snakeToCamelCase } from "../../../utils/string";
 import { useMiniGamesPayment } from "./payment";
 import { L } from "../../../core/l10n";
+import { reachGoal } from "../../../metrics/track";
 import { showToast } from "../../../widgets/toaster";
 
 const CLOSE_TIMEOUT = 1500;
@@ -17,6 +18,8 @@ let paymentForm;
 
 module.on("componentpage", async () => {
 	const main = $('#main');
+	if (hasForeignChallengeLink(main[0]))
+		reachGoal("mini_games_challenge_show");
 	if (miniGamesDialog) {
 		if (hasInviteCode()) {
 			await miniGamesDialog.expand();
@@ -284,6 +287,11 @@ function closeDialogImmediately() {
 	miniGamesDialog.close();
 }
 
+function hasForeignChallengeLink(container) {
+	const challengeLinks = [...container.querySelectorAll('a[href*="src=challenge"]')];
+	return challengeLinks.some((link) => link.closest('.js-message').dataset.author !== Spaces.params.name);
+}
+
 function hasInviteCode() {
 	const currentURL = new URL(location.href);
 	return currentURL.searchParams.has("mini_game");
@@ -321,6 +329,10 @@ function handleInviteCode() {
 			currentURL.searchParams.delete(key);
 		}
 		currentURL.searchParams.delete("mini_game");
+		if (currentURL.searchParams.get("src") === "challenge") {
+			reachGoal("mini_games_challenge_open");
+			currentURL.searchParams.delete("src");
+		}
 
 		port.send(payload);
 		history.replaceState(history.state, document.title, currentURL.toString());

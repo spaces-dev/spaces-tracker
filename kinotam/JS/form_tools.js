@@ -287,20 +287,26 @@ var FormToolsModule = {
 		form.find('.text-input').each(function () {
 			var el = $(this),
 				maxlength = el.attr('maxlength') || el.data('maxlength'),
-				required = el.attr('required') || el.data('required');
+				minlength = el.attr('minlength') || el.data('minlength'),
+				required = el.attr('required') || el.data('required'),
+				current_len = el[0].value.length;
 			
 			if (!el.data('validate'))
 				return;
 			
-			if (maxlength) {
-				var current_len = el[0].value.length;
-				if (current_len > maxlength) {
-					Spaces.view.setInputError(el, L('Длина текста не должна превышать ' +
-						'{maxlength, plural, one {# символ} few {# символа} other {# символов}} ' +
-						'(сейчас {current_len, plural, one {# символ} few {# символа} ' +
-						'other {# символов}})', { maxlength, current_len }));
-					++has_errors;
-				}
+			if (maxlength && current_len > maxlength) {
+				Spaces.view.setInputError(el, L('Длина текста не должна превышать ' +
+					'{maxlength, plural, one {# символ} few {# символа} other {# символов}} ' +
+					'(сейчас {current_len, plural, one {# символ} few {# символа} ' +
+					'other {# символов}})', { maxlength, current_len }));
+				++has_errors;
+			} else if (minlength == 1 && !current_len) {
+				Spaces.view.setInputError(el, L('Поле должно быть заполнено.'));
+				++has_errors;
+			} else if (minlength && current_len < minlength) {
+				Spaces.view.setInputError(el, L('Минимум {minlength, plural, one {# символ} few {# символа} other {# символов}}, ' +
+					'не хватает {missing, plural, one {# символа} other {# символов}}.', { minlength, missing: minlength - current_len }));
+				++has_errors;
 			} else if (required && !$.trim(el[0].value).length) {
 				Spaces.view.setInputError(el, L('Поле должно быть заполнено.'));
 				++has_errors;

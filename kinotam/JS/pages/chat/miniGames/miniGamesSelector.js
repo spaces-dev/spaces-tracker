@@ -1,5 +1,5 @@
 import module from "module";
-import { getPopperById } from "../../../widgets/popper";
+import { getNearestPopper, getPopperById } from "../../../widgets/popper";
 import { useIframePort } from "./iframePort";
 import { useMiniGamesPayment } from "./payment";
 
@@ -14,6 +14,7 @@ module.on("componentpage", () => {
 	let closeTimer;
 	let closeRequested = false;
 	let allowClose = false;
+	let challengeOpponentId;
 	const currentURL = new URL(location.href);
 	const openFromUrl = currentURL.searchParams.has("Mg_launch");
 
@@ -49,6 +50,8 @@ module.on("componentpage", () => {
 
 			case "MINI_GAMES_SELECTED": {
 				closeImmediately();
+				if (payload.challenge)
+					window.scrollTo({ top: 0, behavior: 'smooth' });
 				break;
 			}
 
@@ -106,12 +109,18 @@ module.on("componentpage", () => {
 	};
 
 	gameSelector.on('beforeOpen', () => {
-		const excludeGames = JSON.parse(gameSelector.opener().dataset.excludeGames ?? `[]`);
-		const includeGames = JSON.parse(gameSelector.opener().dataset.includeGames ?? `[]`);
-		const hideOffline = JSON.parse(gameSelector.opener().dataset.hideOffline ?? `[]`);
+		if (Spaces.params.nid)
+			Spaces.api("app.enter", { App_id: gameSelector.element().dataset.appId });
+		const excludeGames = JSON.parse(gameButton.dataset.excludeGames ?? `[]`);
+		const includeGames = JSON.parse(gameButton.dataset.includeGames ?? `[]`);
+		const hideOffline = JSON.parse(gameButton.dataset.hideOffline ?? `[]`);
 
 		const iframeUrl = new URL(`${gameSelector.element().dataset.url}/activity-starter-widget.html`);
 		iframeUrl.searchParams.set("lang", Spaces.params.lang);
+		if (challengeOpponentId) {
+			iframeUrl.searchParams.set("mode", "challenge");
+			iframeUrl.searchParams.set("opponentId", challengeOpponentId);
+		}
 
 		for (const game of excludeGames)
 			iframeUrl.searchParams.append("excludeGames", game);
@@ -151,10 +160,17 @@ module.on("componentpage", () => {
 		clearCloseTimer();
 		closeRequested = false;
 		allowClose = false;
+		challengeOpponentId = undefined;
 		paymentForm.cancel();
 		port.unbind();
 		gameSelector.content().innerHTML = '';
 		window.removeEventListener('resize', updateMenuHeight);
+	});
+
+	$('#main').action('mini_games_challenge', function (e) {
+		e.preventDefault();
+		challengeOpponentId = this.dataset.opponentId;
+		gameSelector.open({}, getNearestPopper(this).opener());
 	});
 
 	if (openFromUrl) {

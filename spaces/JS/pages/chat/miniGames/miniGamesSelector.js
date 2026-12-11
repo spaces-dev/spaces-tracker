@@ -1,5 +1,7 @@
 import module from "module";
+import { L } from "../../../core/l10n";
 import { getNearestPopper, getPopperById } from "../../../widgets/popper";
+import { showToast } from "../../../widgets/toaster";
 import { useIframePort } from "./iframePort";
 import { useMiniGamesPayment } from "./payment";
 
@@ -14,7 +16,7 @@ module.on("componentpage", () => {
 	let closeTimer;
 	let closeRequested = false;
 	let allowClose = false;
-	let challengeOpponentId;
+	let challenge;
 	const currentURL = new URL(location.href);
 	const openFromUrl = currentURL.searchParams.has("Mg_launch");
 
@@ -49,9 +51,11 @@ module.on("componentpage", () => {
 			}
 
 			case "MINI_GAMES_SELECTED": {
-				closeImmediately();
-				if (payload.challenge)
+				if (payload.challenge) {
+					sendChallengeMessage(challenge, payload);
 					window.scrollTo({ top: 0, behavior: 'smooth' });
+				}
+				closeImmediately();
 				break;
 			}
 
@@ -117,9 +121,9 @@ module.on("componentpage", () => {
 
 		const iframeUrl = new URL(`${gameSelector.element().dataset.url}/activity-starter-widget.html`);
 		iframeUrl.searchParams.set("lang", Spaces.params.lang);
-		if (challengeOpponentId) {
+		if (challenge) {
 			iframeUrl.searchParams.set("mode", "challenge");
-			iframeUrl.searchParams.set("opponentId", challengeOpponentId);
+			iframeUrl.searchParams.set("opponentId", challenge.opponentId);
 		}
 
 		for (const game of excludeGames)
@@ -160,7 +164,7 @@ module.on("componentpage", () => {
 		clearCloseTimer();
 		closeRequested = false;
 		allowClose = false;
-		challengeOpponentId = undefined;
+		challenge = undefined;
 		paymentForm.cancel();
 		port.unbind();
 		gameSelector.content().innerHTML = '';
@@ -169,7 +173,7 @@ module.on("componentpage", () => {
 
 	$('#main').action('mini_games_challenge', function (e) {
 		e.preventDefault();
-		challengeOpponentId = this.dataset.opponentId;
+		challenge = { ...this.dataset };
 		gameSelector.open({}, getNearestPopper(this).opener());
 	});
 
@@ -185,3 +189,29 @@ module.on("componentpage", () => {
 		window.removeEventListener('resize', updateMenuHeight);
 	};
 });
+
+async function sendChallengeMessage(challenge, payload) {
+	const playUrl = new URL("/chat/join_game/", location.origin);
+	playUrl.searchParams.set("mini_game", payload.activityName);
+	playUrl.searchParams.set("mini_game_activity_session_id", payload.activitySessionId);
+	if (payload.inviteCode)
+		playUrl.searchParams.set("mini_game_invite_code", payload.inviteCode);
+	playUrl.searchParams.set("src", "challenge");
+
+	const response = await Spaces.asyncApi("chat.sendMessage", {
+		CK: null,
+		Rid: challenge.roomId,
+		to: challenge.opponentName,
+		To_user_id: challenge.opponentId,
+		A_msg_id: challenge.messageId,
+		msg: L("Приглашаю вас в игру. <link>Сыграть</link>", {
+			link: (content) => `[url=${playUrl}]${content}[/url]`
+		}),
+	});
+	if (response.code != 0) {
+		showToast({
+			severity: "error",
+			text: Spaces.apiError(response),
+		});
+	}
+}
