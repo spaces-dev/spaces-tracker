@@ -486,13 +486,7 @@ var CommentsModule = function (wrap) {
 						root_id:	root_id
 					});
 					
-					var sibling = comm;
-					if (root_id && !comm.next().length)
-						sibling = $('#sub_' + root_id);
-					
-					sibling.after(form);
-					comm.addClass('comm-menu_opened');
-					el.addClass('js-clicked');
+					self.placeReplyForm(form);
 					
 					if (checkbox.prop("checked") != hidden)
 						checkbox.parent().click();
@@ -803,12 +797,14 @@ var CommentsModule = function (wrap) {
 				Sort:			sort
 			}), function (res) {
 				if (res.code == 0) {
-					self.resetReplyForm();
+					const form = reply_from_opened && wrap.find('.js-comments_form').detach();
 					$('#sub_' + options.id).remove();
 					$('#c' + options.id).replaceWith(res.comments[options.id]);
 					
 					delete current.roots[options.id];
 					self.collectIds();
+					if (form)
+						self.placeReplyForm(form);
 					
 					callback();
 					
@@ -1044,11 +1040,13 @@ var CommentsModule = function (wrap) {
 					delete api_data.sid;
 					onerror && onerror(Spaces.apiError(res));
 				} else {
-					self.resetReplyForm();
+					const form = reply_from_opened && wrap.find('.js-comments_form').detach();
 					self.reset();
 					current.list.html(res.comments.join(''));
 					current.pagination.html(res.pagination || '');
 					self.collectIds();
+					if (form)
+						self.placeReplyForm(form);
 					
 					// Кол-во комментариев на текущем уровне
 					var new_cnt = self.getLevelCnt(res, 0);
@@ -1534,6 +1532,21 @@ var CommentsModule = function (wrap) {
 			return delta;
 		},
 		
+		placeReplyForm(form) {
+			const comm = wrap.find('#c' + form.data('reply_id'));
+			const link = comm.find('[data-action="comment_reply"]');
+			if (!link.length) {
+				wrap.find('.js-comments_form_wrap').append(form);
+				return;
+			}
+
+			const root_id = form.data('root_id');
+			const sibling = root_id && !comm.next().length ? $('#sub_' + root_id) : comm;
+			sibling.after(form);
+			comm.addClass('comm-menu_opened');
+			link.addClass('js-clicked');
+		},
+
 		resetReplyForm: function () {
 			var self = this;
 			

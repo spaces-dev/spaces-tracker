@@ -332,10 +332,8 @@ function syncFileFieldsAsync(file, callback) {
 			changed++;
 	}
 	
-	file.fields = new_fields;
-	
 	if (changed > 0 || !file.validated) {
-		saveFile(file, callback);
+		saveFile(file, new_fields, callback);
 	} else {
 		callback && callback(!file.error);
 	}
@@ -417,15 +415,15 @@ function showFileErrors(file) {
 		Spaces.showError(common_error.join('<br />'));
 }
 
-function saveFile(file, callback) {
+function saveFile(file, fields, callback) {
 	let api_data;
 	let api_method;
 	
 	if (file.nid) {
 		let new_fields = $.remap({
-			descrR:		'new_name',
-			fn:			'new_filename'
-		}, file.fields);
+			['descrR' + file.postfix]: 'new_name',
+			['fn' + file.postfix]: 'new_filename'
+		}, fields);
 		
 		api_method = "files.edit";
 		
@@ -437,6 +435,12 @@ function saveFile(file, callback) {
 					delete new_fields[keyWithPostfix];
 				}
 			}
+		}
+
+		if (new_fields.Adult === file.fields['Adult' + file.postfix]) {
+			delete new_fields.Adult;
+		} else {
+			new_fields.Adult = new_fields.Adult || 0;
 		}
 
 		api_data = $.extend({
@@ -454,7 +458,7 @@ function saveFile(file, callback) {
 			Dir:		form.find('[name=dir]').val(),
 			ext:		file.ext,
 			pp:			file.postfix,
-		}, file.fields);
+		}, fields);
 	}
 	
 	FileUploader.showFileSpinner(file.id, true);
@@ -469,14 +473,13 @@ function saveFile(file, callback) {
 		if (res.code == Codes.FILES.ERR_EDIT) {
 			callback && callback(false);
 			
-			file.validated = true;
-			
 			setFileErrors(file, res.errors || {});
 		} else if (res.code != 0) {
 			callback && callback(false);
 			
 			setFileErrors(file, {filename: `${L("Ошибка проверки файла:")}<br />${Spaces.apiError(res)}`});
 		} else {
+			file.fields = fields;
 			callback && callback(true);
 			
 			file.validated = true;

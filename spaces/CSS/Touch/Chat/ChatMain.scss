@@ -59,11 +59,23 @@
 	}
 
 	&__steps {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
 		margin: 6px 0 0;
 		padding: 0;
 		color: $secondary-text-color;
 		list-style: none;
 	}
+
+	&__step {
+		display: grid;
+		grid-template-columns: auto 1fr;
+	}
+}
+
+.bot-status-trace {
+	margin-bottom: 8px;
 }
 
 .bot-action {

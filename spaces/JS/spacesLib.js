@@ -42,6 +42,7 @@ export const TYPES = {
 	VIDEO:				25,
 	COMM_DIARY_TOPIC:	49,
 	MAIL_TALK:			79,
+	MAIL_TALK_MSG:		80,
 	EXTERNAL_VIDEO:		82,
 	AI_BOT:				112
 };

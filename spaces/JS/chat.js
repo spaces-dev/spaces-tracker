@@ -437,6 +437,9 @@ var Chat = {
 					var pgn = Spaces.view.pageNav.get();
 					if (pgn.length && pgn.data('page') > 1) {
 						Chat.getMessages($.extend(self.getApiExtra(), {Op: 0}));
+					} else if (msg.hasClass('js-bot_status')) {
+						// Ответ бота, пришедший следом, встанет на место статуса без сдвига ленты.
+						setTimeout(() => msg.remove(), 1000);
 					} else {
 						msg.remove();
 					}
@@ -674,9 +677,10 @@ var Chat = {
 	},
 	showMessage: function (mid, message) {
 		const old = $('#msg' + mid);
-		if (old.length) {
-			old.after(message);
-			old.remove();
+		const replaced = old.length ? old : findBotStatusMessage(message);
+		if (replaced.length) {
+			replaced.after(message);
+			replaced.remove();
 		} else {
 			const chatMessages = messages_list.children();
 			const isFormVisible = isFullyVisibleOnScreen(document.querySelector('#chat_msg_form'));
@@ -922,6 +926,11 @@ function getPlainText(element) {
 		br.replaceWith('\n');
 	});
 	return copy.textContent.trim();
+}
+
+function findBotStatusMessage(message) {
+	const author = $($.parseHTML(message)).filter('.js-message').data('author');
+	return messages_list.children(`.js-bot_status[data-author="${author}"]`).first();
 }
 
 module.on("componentpage", function () {

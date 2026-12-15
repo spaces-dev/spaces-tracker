@@ -293,6 +293,14 @@
 		}
 	}
 
+	.dropdown-menu__wrap {
+		// transform от Popper привязывает вложенное меню к попапу за пределами обрезки .dropdown-content.
+		position: fixed;
+		top: auto;
+		left: 0;
+		right: 0;
+	}
+
 	&--with-opacity-animation {
 		display: block;
 

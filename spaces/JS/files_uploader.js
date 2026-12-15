@@ -418,7 +418,7 @@ var FileUploader = new (Class({
 				}
 				
 				current_progress = $('#upload_pb_' + file.id);
-				current_progress_pct = $('#upload_pb_pct_' + file.id);
+				current_progress_pct = $('#upload_pb_pct_' + file.id).show();
 				
 				post_data.json = 1;
 				post_data.sid = Spaces.sid();

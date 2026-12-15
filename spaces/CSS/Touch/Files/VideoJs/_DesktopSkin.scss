@@ -237,6 +237,7 @@ $vjs-big-play-button-icon-size: 5.4em;
 		background: rgba(0, 0, 0, 0.7);
 		bottom: calc($vjs-control-bar-height / 2 + $vjs-timeline-height * 2);
 		border-radius: 5px;
+		z-index: 11;
 	}
 
 	// Заполнение между левыми и правыми кнопками в контрол-баре

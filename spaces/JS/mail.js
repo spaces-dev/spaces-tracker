@@ -439,26 +439,45 @@ var mailCore = {
 			full: false
 		}, opts);
 		
+		if (element == 'contact' && !mail_ready)
+			return;
+
 		if (msg)
 			mailCore.showMsg(msg);
 		
 		if(element == 'contact') {
-			if(response.operated_ids && response.operated_ids.length > 0) {
-				for(var i = 0; i < response.operated_ids.length; i++) {
-					$('#' + element + '_' + response.operated_ids[i]).remove();
-				}
+			if (response.operated_ids) {
+				const operated = new Set(response.operated_ids.map(Number));
+				checkedChekboxes = checkedChekboxes.filter(id => !operated.has(id));
+				for (const id of operated)
+					$('#contact_' + id).remove();
 			}
-			checkedChekboxes = [];
 
 			if (response.counters)
 				mailCore.updateCounters(response.counters);
 
 			var page = mailServices.getQueryVariable("P") || 1;
 
+			if (opts.page && opts.page != page) {
+				mailServices.restoreCheckBoxes();
+				mailServices.router({ refresh: true });
+				return;
+			}
+
 			if (response.contacts) {
 				var contacts_wrapper = $('#contacts_wrapper');
 				opts.full ? contacts_wrapper.html(response.contacts.join('')) : 
 							contacts_wrapper.append(response.contacts.join(''));
+			}
+
+			if (opts.full && response.contacts) {
+				const lastPage = Math.ceil(response.contacts_cnt / mail_params.contactsOnPage) || 1;
+				if (page > lastPage) {
+					const url = new Url(location.href);
+					page = lastPage;
+					url.query.P = page;
+					HistoryManager.replaceState({ route: "mail" }, null, url.url());
+				}
 			}
 
 			if($('#contacts_wrapper .js-mail_contact').length == 0 && page == 1) {
@@ -475,6 +494,7 @@ var mailCore = {
 					$('#mail_pagination').empty();
 				}
 			}
+			mailServices.restoreCheckBoxes();
 		} else if(element == 'message') {
 			$('#m' + id).remove();
 
@@ -535,7 +555,7 @@ var mailCore = {
 			List: list
 		};
 
-		if ($('#contacts_wrapper .js-mail_contact').length == contactsLength) {
+		if (mailServices.needsFullPage(data)) {
 			params.P = page;
 			params.Pag =  1;
 		} else {
@@ -580,8 +600,7 @@ var mailCore = {
 				
 				if (!data.undo)
 					msg += tpl.contactUndo({state: garbage, action: 'swap', ids: data.contacts.join(',')});
-				mailServices.resetSelection();
-				mailCore.callbackAction(msg, 'contact', data.contacts, response, {full: data.undo});
+				mailCore.callbackAction(msg, 'contact', data.contacts, response, { full: data.undo || params.P, page });
 			}
 		}, {
 			onError: function (err) {
@@ -608,7 +627,7 @@ var mailCore = {
 			List: list
 		};
 
-		if($('#contacts_wrapper .js-mail_contact').length == contactsLength) {
+		if (mailServices.needsFullPage(data)) {
 			params.P = page;
 			params.Pag =  1;
 		} else {
@@ -651,8 +670,7 @@ var mailCore = {
 				if (!data.undo)
 					msg += tpl.contactUndo({state: archive, action: 'archive', ids: data.contacts.join(',')});
 				
-				mailServices.resetSelection();
-				mailCore.callbackAction(msg, 'contact', data.contacts, response, {full: data.undo});
+				mailCore.callbackAction(msg, 'contact', data.contacts, response, { full: data.undo || params.P, page });
 			}
 	    }, {
 			onError: function (err) {
@@ -677,7 +695,7 @@ var mailCore = {
 			List: list
 		};
 
-		if ($('#contacts_wrapper .js-mail_contact').length == contact_length) {
+		if (mailServices.needsFullPage(data)) {
 			params.P = page;
 			params.Pag =  1;
 		} else {
@@ -713,8 +731,7 @@ var mailCore = {
 						'=1': 'Контакт удалён из Корзины',
 						other: 'Контакты удалены из Корзины'
 					});
-				mailServices.resetSelection();
-				mailCore.callbackAction(msg, 'contact', data.contacts, response);
+				mailCore.callbackAction(msg, 'contact', data.contacts, response, { full: data.undo || params.P, page });
 			}
 		}, {
 			onError: function (err) {
@@ -744,7 +761,7 @@ var mailCore = {
 		if (!$('#mail_pagination').is(':empty'))
 			params.Cl = 1;
 		
-		if ($('#contacts_wrapper .js-mail_contact').length == contactsLength) {
+		if (mailServices.needsFullPage(data)) {
 			params.P = page;
 			params.Pag =  1;
 		} else {
@@ -775,7 +792,6 @@ var mailCore = {
 			} else {
 				var msg;
 				mailCore.clearUndo();
-				mailServices.resetSelection();
 				
 				msg = spam ? plural(contactsLength, {
 					'=1': 'Email контакт отправлен в Спам.',
@@ -788,8 +804,7 @@ var mailCore = {
 				if (!data.undo)
 					msg += tpl.contactUndo({state: spam, action: 'spam', ids: data.contacts.join(',')});
 				
-				mailServices.resetSelection();
-				mailCore.callbackAction(msg, 'contact', data.contacts, response, {full: data.undo});
+				mailCore.callbackAction(msg, 'contact', data.contacts, response, { full: data.undo || params.P, page });
 			}
 		}, {
 			onError: function (err) {
@@ -1785,16 +1800,7 @@ var mailServices = {
 		MailPage.action('select_all', function (e) {
 			e.preventDefault();
 			
-			let el = $(this);
-			let state = !el.data('state');
-			
-			el.html(state ? L('Снять все') : L('Выбрать все'));
-			
-			$('.js-mail_contact_checkbox input').each(function() {
-				if (this.checked != state)
-					$(this).parent().click();
-			});
-			el.data('state', state);
+			mailServices.setChecked($('.js-mail_contact_checkbox input'), !$(this).data('state'));
 		});
 		
 		MailPage.action('select_contacts', function (e) {
@@ -1808,7 +1814,8 @@ var mailServices = {
 				let first_contact = $('#contacts_wrapper > div:first-child');
 				$('html, body').scrollTo(first_contact, {position: 'center'});
 			} else {
-				mailServices.resetSelection();
+				checkedChekboxes = [];
+				mailServices.restoreCheckBoxes();
 			}
 		});
 		
@@ -2280,8 +2287,9 @@ var mailServices = {
 			}
 
 			case pushstream.TYPES.USER_MENTION_ADD:
-			case pushstream.TYPES.USER_MENTION_DELETE: {
-				if (data.newReactionsCnt != null) {
+			case pushstream.TYPES.USER_MENTION_DELETE:
+			case pushstream.TYPES.USER_MENTION_VIEW: {
+				if (data.objectType == Spaces.TYPES.MAIL_TALK_MSG) {
 					const contactItem = document.querySelector(`#contact_${data.parentId}`);
 					if (contactItem)
 						contactItem.classList.toggle('mail-contact--has-mentions', +data.newMentionsCnt > 0);
@@ -2336,6 +2344,8 @@ var mailServices = {
 			
 			var contact = $('#contact_' + data.data.nid);
 			if (List == MAIL_LIST.NEW) { // В этом списке удаляем прочитанные
+				checkedChekboxes = checkedChekboxes.filter(id => id != data.data.nid);
+				mailServices.checkButtons(checkedChekboxes.length > 0);
 				if (contact.length) {
 					contact.remove();
 					var api_data = mailServices.getApiParams(),
@@ -2623,38 +2633,31 @@ var mailServices = {
 		messages_queue.has_unread = false;
 	},
     
-	//проверка включенных чекбоксов, добавление айдишников в массив
-	checkBoxesChecker : function(){
-		checkedChekboxes = [];
-		$('.js-mail_contact_checkbox input:checked').each(function(){
-			var id = $(this).data('id');
-			checkedChekboxes.push(id);
+	needsFullPage(data) {
+		const count = data.contacts.length;
+		if (count == $('#contacts_wrapper .js-mail_contact').length)
+			return true;
+		return !data.undo && count > $('.js-mail_contact_checkbox input:checked').length;
+	},
+
+	setChecked(inputs, checked) {
+		const ids = inputs.map((i, input) => $(input).data('id')).get();
+		checkedChekboxes = checkedChekboxes.filter(id => !ids.includes(id));
+		if (checked)
+			checkedChekboxes.push(...ids);
+		mailServices.restoreCheckBoxes();
+	},
+
+	restoreCheckBoxes() {
+		const inputs = $('.js-mail_contact_checkbox input');
+		inputs.each(function () {
+			this.checked = checkedChekboxes.includes($(this).data('id'));
+			$(this).parents('.js-mail_contact').toggleClass('mail-contact--is-checked', this.checked);
 		});
+		const allChecked = inputs.length > 0 && inputs.filter(':checked').length == inputs.length;
+		$('.js-action_link[data-action="select_all"]').data('state', allChecked)
+			.text(allChecked ? L('Снять все') : L('Выбрать все'));
 		mailServices.checkButtons(checkedChekboxes.length > 0);
-	},
-	
-	restoreCheckBoxes: function () {
-		const checkedChekboxesToRestore = [...checkedChekboxes];
-		mailServices.resetSelection();
-		if (!checkedChekboxesToRestore.length)
-			return;
-	   
-		$('.js-mail_contact_checkbox input').each(function() {
-			var el = $(this), id = el.data('id');
-			if (!this.checked && checkedChekboxesToRestore.includes(id))
-				el.parent().click();
-		});
-	},
-	
-	resetSelection() {
-		let select_all_btn = $('.js-action_link[data-action="select_all"]');
-	    if (select_all_btn.data('state'))
-			select_all_btn.click();
-		
-		$('.js-mail_contact_checkbox input:checked').each(function() {
-			$(this).parent().click();
-		});
-		mailServices.checkButtons(false);
 	},
 
 	checkButtons : function(enabled) {
@@ -2759,7 +2762,6 @@ var mailServices = {
 		mail_last_send = 0;
 		
 		newMessagesCnt = 0;
-		checkedChekboxes = [];
 		
 		var data = mailServices.getRouterParams();
 		if (data.contact) {
@@ -2822,11 +2824,11 @@ var mailTemplates = {
 			}
 		});
 		
-		$('#contacts_wrapper').prepend(html).trigger('pagechanged');
+		$('#contacts_wrapper').prepend(html);
 		$('#mail_pagination').html(data.pagination || '');
 		
-		mailServices.restoreCheckBoxes();
 		mailServices.contactsLengthChecker();
+		$('#contacts_wrapper').trigger('pagechanged');
 	},
 	message_list: function (data, service_data) {
 		var messages = data.messages,
@@ -2897,22 +2899,7 @@ function invalidate_checkboxes() {
 	$('#check_all_label').show();
 	$('#mark_as_read_contacts').parent().parent().hide();
 	
-	var checkboxes = $('.js-mail_contact_checkbox');
-	for (var i = 0; i < checkboxes.length; ++i)
-		toggle_checkbox(checkboxes[i], false);
-}
-
-function toggle_checkbox(checkbox, invert) {
-	const $checkbox = $(checkbox);
-	const input = $checkbox.find('input')[0];
-	if (invert)
-		input.checked = !input.checked;
-
-	const checked = !!input.checked;
-	$checkbox.parents('.js-mail_contact').toggleClass('mail-contact--is-checked', checked);
-
-	if (invert)
-		mailServices.checkBoxesChecker();
+	mailServices.restoreCheckBoxes();
 }
 
 if (page_loader.ok()) {
@@ -2920,10 +2907,12 @@ if (page_loader.ok()) {
 	page_loader.noCache(true);
 }
 
+checkedChekboxes = $('.js-mail_contact_checkbox input:checked').map((i, input) => $(input).data('id')).get();
 invalidate_checkboxes();
 $('#main').on('click', '.js-mail_contact_checkbox', function (e) {
 	e.preventDefault();
-	toggle_checkbox(this, true);
+	const input = $(this).find('input');
+	mailServices.setChecked(input, !input.prop('checked'));
 }).on('pagechanged', function () {
 	invalidate_checkboxes();
 });
