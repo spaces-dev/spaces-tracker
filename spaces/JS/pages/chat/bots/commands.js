@@ -281,9 +281,9 @@ module.on('componentpage', () => {
 		highlight.scrollTop = textarea.scrollTop;
 	};
 
-	const handlePopperOpen = () => buttonIcon.classList.replace('ico_chat_robot', 'ico_chat_robot_black');
+	const handlePopperOpen = () => buttonIcon.classList.replace('ico_bots_robot', 'ico_bots_robot_black');
 
-	const handlePopperClose = () => buttonIcon.classList.replace('ico_chat_robot_black', 'ico_chat_robot');
+	const handlePopperClose = () => buttonIcon.classList.replace('ico_bots_robot_black', 'ico_bots_robot');
 
 	const handlePushstreamMessage = (message) => {
 		if (message.act != pushstream.TYPES.AI_BOT_GAME_CHANGED)
