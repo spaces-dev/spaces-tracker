@@ -57,6 +57,9 @@ function init() {
 		lockUI(true);
 		try {
 			const response = await sendMessage(message);
+			// сообщение создано в другом чате, эта страница уже уходит
+			if (!response)
+				return;
 			input.value = "";
 			input.dispatchEvent(new Event('change', { bubbles: true }));
 
@@ -156,6 +159,9 @@ function init() {
 		toggleLoading(true);
 		try {
 			const response = await sendMessage(undefined, 1);
+			// сообщение создано в другом чате, эта страница уже уходит
+			if (!response)
+				return;
 			scrollIntoViewIfNotVisible(document.querySelector(`#chat-message-${response.messageId}`), { start: "center", end: "center" });
 			messageElement.find('.js-ai_message_details_link').addClass('hide');
 		} catch (e) {
@@ -207,7 +213,8 @@ function init() {
 
 			delete streamingAnswer[message.replyTo];
 
-			if (tempAnswer.badSeq) {
+			// В потоке не было текста — берём сообщение, которое сохранил сервер.
+			if (tempAnswer.badSeq || !tempAnswer.text.trim()) {
 				messagesFlowController.get([message.messageId]);
 			} else {
 				const detailsLink = tempAnswer.messageElement.querySelector('.js-ai_message_details_link');
@@ -220,6 +227,8 @@ function init() {
 
 		if (message.tokens != null)
 			updateMessageStatus(message.replyTo, { tokens: message.tokens });
+		if (message.closed)
+			showContextClosed();
 		lockUI(false);
 	};
 
@@ -323,6 +332,10 @@ function init() {
 		console.log("[ai-chat] force refresh");
 		messagesFlowController.refresh();
 	}
+}
+
+function showContextClosed() {
+	document.getElementById('ai_chat_context_closed')?.classList.remove('hide');
 }
 
 function setFormError(error) {
@@ -434,6 +447,12 @@ async function sendMessage(message, details = false) {
 
 	if (response.code != 0)
 		throw new Error(Spaces.apiError(response, CUSTOM_ERRORS));
+
+	// сообщение ушло в другой чат, в этой странице его нет
+	if (chatId && response.chat_id != chatId) {
+		window.location.assign(response.chat_url);
+		return;
+	}
 
 	pushMessage(response.message_id, response.message);
 	initStreamingAnswer(response.message_id);

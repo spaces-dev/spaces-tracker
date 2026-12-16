@@ -26,7 +26,7 @@ export function setupViewTracker(player, viewToken) {
 		if (typeof time !== "number" || !Number.isFinite(time))
 			return;
 
-		if (prevTimestamp) {
+		if (prevTimestamp !== undefined) {
 			const delta = time - prevTimestamp;
 			if (delta < -0.5 || delta >= REWIND_THRESHOLD)
 				flushCheckpoints();
@@ -72,7 +72,8 @@ export function setupViewTracker(player, viewToken) {
 		}, { onError: (error) => onError(error, true) });
 	};
 
-	player.on("timeupdate", () => addCheckpoint(player.currentTime()));
+	// У части mp4 currentTime бывает отрицательным.
+	player.on("timeupdate", () => addCheckpoint(Math.max(0, player.currentTime())));
 	player.on("pause", () => flushCheckpoints());
 	player.on("ended", () => flushCheckpoints());
 }
