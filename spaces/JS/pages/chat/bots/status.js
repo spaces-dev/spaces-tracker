@@ -1,9 +1,9 @@
 import module from 'module';
-import { formatHumanDuration } from '../../../utils';
+import { formatShortDuration } from '../../../utils';
 
 function updateTimer(element) {
 	const seconds = Math.round(Date.now() / 1000 - element.dataset.startedAt);
-	element.textContent = formatHumanDuration(Math.max(0, seconds));
+	element.textContent = formatShortDuration(Math.max(0, seconds));
 }
 
 module.on('componentpage', () => {

@@ -745,6 +745,7 @@
   "/js/ru/touch/pages/chat/bots/cortex.js",
   "/js/ru/touch/pages/chat/bots/cortexGrid.js",
   "/js/ru/touch/pages/chat/bots/cortexSoul.js",
+  "/js/ru/touch/pages/chat/bots/energy.js",
   "/js/ru/touch/pages/chat/bots/manage.js",
   "/js/ru/touch/pages/chat/bots/microCortex.js",
   "/js/ru/touch/pages/chat/bots/publish.js",

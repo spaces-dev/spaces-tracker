@@ -5,6 +5,7 @@ import * as pushstream from '../../../core/lp';
 import { L } from '../../../core/l10n';
 import { html_wrap } from '../../../utils';
 import { getPopperById } from '../../../widgets/popper';
+import { updateEnergy } from './energy';
 
 const QUERY_REGEXP = /^\/([a-z_]{0,24}(@\S*)?)$/i;
 
@@ -130,6 +131,8 @@ module.on('componentpage', () => {
 	const filterCommands = (query) => {
 		for (const item of getCommands())
 			item.classList.toggle('hide', !item.textContent.toLowerCase().includes(query));
+		for (const item of list.querySelectorAll('.js-bot_commands_energy'))
+			item.classList.toggle('hide', !!query);
 		list.querySelector('.js-bot_commands_empty')?.classList.toggle('hide', getVisibleCommands().length > 0);
 		setActiveCommand(0);
 
@@ -148,7 +151,10 @@ module.on('componentpage', () => {
 		commandsLoadTime = Date.now();
 		if (!getCommands().length)
 			list.innerHTML = tpl.loader();
-		const response = await Spaces.asyncApi('chat.aiBots.commands', { Rid: popper.element().dataset.roomId });
+		const response = await Spaces.asyncApi('chat.aiBots.commands', {
+			Rid: popper.element().dataset.roomId,
+			Link_id: Spaces.params.link_id,
+		});
 		if (response.code != 0) {
 			commandsLoadTime = 0;
 			if (!getCommands().length)
@@ -158,6 +164,8 @@ module.on('componentpage', () => {
 		list.innerHTML = response.commands;
 		buttonGameTimer.dataset.endsAt = list.querySelector('.js-bot_game_timer')?.dataset.endsAt || 0;
 		updateGameTimers();
+		for (const { user_id: userId, energy } of response.energies)
+			updateEnergy(popper.element().dataset.roomId, userId, energy);
 		if (popper.isOpen())
 			filterCommands(currentQuery);
 		updateHighlight();
@@ -259,11 +267,11 @@ module.on('componentpage', () => {
 	};
 
 	const handleListMousedown = (e) => {
-		const item = e.target.closest('.js-bot_command');
-		if (!item)
-			return;
+		// Потеря фокуса полем закрыла бы палитру раньше перехода по ссылке.
 		e.preventDefault();
-		selectCommand(item);
+		const item = e.target.closest('.js-bot_command');
+		if (item)
+			selectCommand(item);
 	};
 
 	const handleBlur = () => popper.close();
@@ -286,11 +294,12 @@ module.on('componentpage', () => {
 	const handlePopperClose = () => buttonIcon.classList.replace('ico_bots_robot_black', 'ico_bots_robot');
 
 	const handlePushstreamMessage = (message) => {
-		if (message.act != pushstream.TYPES.AI_BOT_GAME_CHANGED)
-			return;
 		if (message.room_id != popper.element().dataset.roomId)
 			return;
-		loadCommands();
+		if (message.act == pushstream.TYPES.AI_BOT_GAME_CHANGED)
+			loadCommands();
+		if (message.act == pushstream.TYPES.AI_BOT_ENERGY_CHANGED)
+			commandsLoadTime = 0;
 	};
 
 	textarea.addEventListener('input', handleInput);

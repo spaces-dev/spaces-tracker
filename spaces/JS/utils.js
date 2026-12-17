@@ -1,5 +1,5 @@
 import { tick, clearTick, domReady, windowReady, executeScripts } from 'loader';
-import { plural } from './core/l10n';
+import { t } from './core/l10n';
 
 export const TRANSPARENT_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 
@@ -342,20 +342,11 @@ export function formatDuration(time) {
 	return values.join(':');
 }
 
-export function formatHumanDuration(totalSeconds) {
-	const hours = Math.floor(totalSeconds / 3600);
-	const minutes = Math.floor(totalSeconds % 3600 / 60);
+export function formatShortDuration(totalSeconds) {
+	const minutes = Math.floor(totalSeconds / 60);
 	const seconds = totalSeconds % 60;
-	const parts = [];
-	// l10n-set context="duration"
-	if (hours)
-		parts.push(plural(hours, { one: '# час', few: '# часа', other: '# часов' }));
-	if (minutes)
-		parts.push(plural(minutes, { one: '# минута', few: '# минуты', other: '# минут' }));
-	if (seconds || !parts.length)
-		parts.push(plural(seconds, { one: '# секунда', few: '# секунды', other: '# секунд' }));
-	// l10n-reset
-	return parts.join(' ');
+	// l10n context="duration"
+	return minutes ? t`${minutes} мин ${seconds} с` : t`${seconds} с`;
 }
 
 export { windowReady, tick, clearTick, domReady } from 'loader';

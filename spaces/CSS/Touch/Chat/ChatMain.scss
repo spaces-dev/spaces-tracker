@@ -48,29 +48,90 @@
 }
 
 .bot-status {
+	display: flex;
+	gap: 4px;
 	color: $secondary-text-color;
+
+	.ico, .ico_acl, .ico_bots {
+		flex-shrink: 0;
+	}
 
 	&--expandable {
 		cursor: pointer;
 	}
 
 	&__timer {
-		margin-left: 0.4em;
+		margin-left: 4px;
+		white-space: nowrap;
 	}
 
 	&__steps {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		margin: 6px 0 0;
-		padding: 0;
-		color: $secondary-text-color;
+		display: table;
+		margin: 0;
+		padding: 0 0 0 24px;
 		list-style: none;
 	}
 
 	&__step {
-		display: grid;
-		grid-template-columns: auto 1fr;
+		display: table-row;
+	}
+
+	&__text,
+	&__value {
+		display: table-cell;
+		padding-top: 6px;
+	}
+
+	&__text {
+		color: $secondary-text-color;
+	}
+
+	&__value {
+		padding-left: 12px;
+		color: $default-text-color;
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	&__action {
+		margin: 8px 0 16px 24px;
+	}
+}
+
+.bot-energy {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	position: absolute;
+	top: 44px;
+	left: 20px;
+	padding: 2px 5px 2px 3px;
+	border: 1px solid $separator-color;
+	border-radius: 999px;
+	font-size: 0.75em;
+	font-weight: bold;
+	line-height: 1;
+	white-space: nowrap;
+	color: $accent-blue-color;
+	background: $content-bg;
+	transform: translateX(-50%);
+
+	&--low {
+		color: $secondary-text-color;
+	}
+
+	&::before {
+		content: "";
+		position: absolute;
+		top: -4px;
+		right: -8px;
+		bottom: -8px;
+		left: -8px;
+	}
+
+	svg {
+		width: 1.1em;
+		height: 1.1em;
 	}
 }
 
@@ -621,6 +682,31 @@
 		.bot-game-timer {
 			margin-left: auto;
 		}
+	}
+
+	&__energy {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 8px 16px;
+		padding: 8px 10px;
+		border-bottom: 1px solid $separator-color;
+	}
+
+	&__bot {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		padding: 6px 10px;
+		border-bottom: 1px solid $separator-color;
+		background: $comments-block-title-bg;
+		white-space: nowrap;
+	}
+
+	&__bot-name {
+		overflow: hidden;
+		font-weight: bold;
+		text-overflow: ellipsis;
 	}
 
 	&__game-token {
