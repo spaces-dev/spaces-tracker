@@ -2280,8 +2280,9 @@ var mailServices = {
 			}
 
 			case pushstream.TYPES.USER_MENTION_ADD:
-			case pushstream.TYPES.USER_MENTION_DELETE: {
-				if (data.newReactionsCnt != null) {
+			case pushstream.TYPES.USER_MENTION_DELETE:
+			case pushstream.TYPES.USER_MENTION_VIEW: {
+				if (data.objectType == Spaces.TYPES.MAIL_TALK_MSG) {
 					const contactItem = document.querySelector(`#contact_${data.parentId}`);
 					if (contactItem)
 						contactItem.classList.toggle('mail-contact--has-mentions', +data.newMentionsCnt > 0);
