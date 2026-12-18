@@ -235,8 +235,12 @@ function handleDialogBeforeOpen(e) {
 		Spaces.api("app.enter", { App_id: miniGamesDialog.element().dataset.appId });
 	paymentForm = useMiniGamesPayment(port, miniGamesDialog.$content());
 
+	const iframeUrl = new URL(miniGamesDialog.element().dataset.url);
+	if (miniGamesDialog.element().dataset.src)
+		iframeUrl.searchParams.set("src", miniGamesDialog.element().dataset.src);
+
 	const iframe = document.createElement('iframe');
-	iframe.src = miniGamesDialog.element().dataset.url;
+	iframe.src = iframeUrl.toString();
 	iframe.width = '100%';
 	iframe.height = '100%';
 	iframe.allow = "clipboard-write; clipboard-read; camera; microphone; geolocation; accelerometer; gyroscope; magnetometer; device-orientation; autoplay;"

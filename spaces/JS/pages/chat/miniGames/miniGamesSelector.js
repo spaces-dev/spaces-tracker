@@ -121,6 +121,8 @@ module.on("componentpage", () => {
 
 		const iframeUrl = new URL(`${gameSelector.element().dataset.url}/activity-starter-widget.html`);
 		iframeUrl.searchParams.set("lang", Spaces.params.lang);
+		if (gameSelector.element().dataset.src)
+			iframeUrl.searchParams.set("src", gameSelector.element().dataset.src);
 		if (challenge) {
 			iframeUrl.searchParams.set("mode", "challenge");
 			iframeUrl.searchParams.set("opponentId", challenge.opponentId);
