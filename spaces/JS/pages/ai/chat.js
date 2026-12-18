@@ -300,6 +300,9 @@ function init() {
 		for (const messageId in response.messages)
 			pushMessage(+messageId, response.messages[messageId]);
 		shrinkMessages();
+
+		if (response.chat_state == 'WAITING' || response.chat_state == 'PROCESSING')
+			showPendingAnswer();
 	};
 
 	messagesFlowController = new MsgFlowControl({
@@ -327,8 +330,13 @@ function init() {
 		}
 	});
 
+	// переход из закрытого чата не вставляет сообщение в старую страницу, подхватываем его здесь
+	restorePendingForkMessage();
+
 	const input = document.querySelector('.js-text_input_text textarea');
 	if (input.disabled) {
+		// у генерации нет текстовых дельт, без этого плашка ожидания не появится
+		showPendingAnswer();
 		console.log("[ai-chat] force refresh");
 		messagesFlowController.refresh();
 	}
@@ -414,6 +422,34 @@ async function updateAiFunctionDynamicCost() {
 	});
 }
 
+function restorePendingForkMessage() {
+	let pending;
+	try {
+		pending = JSON.parse(sessionStorage.getItem('ai_chat_pending') || 'null');
+		sessionStorage.removeItem('ai_chat_pending');
+	} catch (e) {
+		return;
+	}
+	if (!pending || pending.chatId != chatId || !pending.message)
+		return;
+
+	pushMessage(pending.messageId, pending.message);
+	initStreamingAnswer(pending.messageId);
+}
+
+function showPendingAnswer() {
+	if (Object.keys(streamingAnswer).length)
+		return;
+
+	const newest = document.querySelector('#ai_chat_messages .js-ai_message');
+	if (!newest?.classList.contains('ai-chat-message--type-outgoing'))
+		return;
+
+	const id = +newest.dataset.id;
+	if (id > 0)
+		initStreamingAnswer(id);
+}
+
 function initStreamingAnswer(replyTo) {
 	if (!streamingAnswer[replyTo]) {
 		const tempAnswerId = replyTo + 1000000;
@@ -450,6 +486,13 @@ async function sendMessage(message, details = false) {
 
 	// сообщение ушло в другой чат, в этой странице его нет
 	if (chatId && response.chat_id != chatId) {
+		try {
+			sessionStorage.setItem('ai_chat_pending', JSON.stringify({
+				chatId: response.chat_id,
+				messageId: response.message_id,
+				message: response.message,
+			}));
+		} catch (e) {}
 		window.location.assign(response.chat_url);
 		return;
 	}
