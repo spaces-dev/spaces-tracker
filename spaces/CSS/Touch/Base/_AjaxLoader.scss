@@ -1,9 +1,11 @@
 @use "Common/Theme" as *;
+@use "Common/Utils" as *;
 @use "spacepack/build/variables" as *;
 @use "Touch/Base/Breakpoints" as breakpoint;
 
 .ajax-loader {
-	background: $ajax-lodader-bg url(/i/progress.gif?r=1) repeat-x;
+	@include progress-stripes($progress-stripes-color1, $progress-stripes-color2);
+
 	height: 5px;
 	left: 0;
 	margin: 0 auto;
@@ -12,10 +14,6 @@
 	right: 0;
 	top: 0;
 	z-index: 999999;
-
-	@if ($DARK_MODE) {
-		background-image: url(/i/progress_dark.gif?r=1)
-	}
 
 	&__cancel {
 		float: right;

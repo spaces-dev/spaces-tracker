@@ -1,0 +1,41 @@
+@use "./Base" as *;
+
+/* Карточка профиля */
+$newyear-profile-bg: theme(
+	(
+		radial-gradient(ellipse 50% 58% at 100% 20%, #d3e2ec, rgba(#d3e2ec, 0)),
+		radial-gradient(ellipse 42% 55% at 100% 84%, #d0e0eb, rgba(#d0e0eb, 0)),
+		radial-gradient(ellipse 30% 62% at 0 84%, #d3e2ec, rgba(#d3e2ec, 0)),
+		linear-gradient(#fdfeff, #f6f9fd)
+	),
+	(
+		radial-gradient(ellipse 42% 55% at 100% 84%, #4e5d70, rgba(#4e5d70, 0)),
+		radial-gradient(ellipse 30% 62% at 0 84%, #4e5d70, rgba(#4e5d70, 0)),
+		linear-gradient(#3a3d42, #41474f)
+	)
+);
+$newyear-profile-moonlight: theme(
+	none,
+	radial-gradient(ellipse 260px 170px at 100% 0, rgba(#bedcff, .12), rgba(#bedcff, 0))
+);
+$newyear-profile-label-bg:		theme(#ffffff,	transparent);
+
+/* Кнопки под карточкой */
+$newyear-tools-border:			theme(#d3d9e6,	rgba(#ffffff, .08));
+$newyear-tools-separator:		theme(#cdd3e1,	rgba(#ffffff, .08));
+$newyear-tools-highlight:		theme(rgba(#ffffff, .9),	transparent);
+$newyear-tools-hover-bg:		theme(rgba(#5b9bd5, .14),	rgba(#ffffff, .07));
+$newyear-tools-clicked-bg:		theme(rgba(#4a86bd, .28),	rgba(#000000, .22));
+$newyear-tools-shadow:			theme(0 5px 6px -3px rgba(#4c6a94, .45),	0 5px 6px -3px rgba(#000000, .6));
+$newyear-tools-bg: theme(
+	linear-gradient(#ffffff, #fcfdff 45%, #f3f6fc 78%, #eaeff7),
+	transparent
+);
+
+/* Статус */
+$newyear-status-bg:				theme(#f5f9fc,	#454a51);
+$newyear-status-border:			theme(#cddce7,	#5a6470);
+
+/* Полоса загрузки */
+$newyear-loader-red:			theme(#e85662,	#cb4853);
+$newyear-loader-white:			theme(#fffafa,	#eae2e4);

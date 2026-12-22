@@ -57,8 +57,10 @@ $footer-link-clicked-bg:			rgba(0, 0, 0, 0.3);
 $footer-link-clicked-shadow:		inset 0px 3px 3px rgba(0, 0, 0, 0.3);
 
 /* Разное */
-$ajax-lodader-bg:				#2299dd;
-$sandbox-lodader-bg:			#fdc9d2;
+$progress-stripes-color1:		theme(#d6e4f0,	#b0bbc3);
+$progress-stripes-color2:		theme(#90b3ce,	#738593);
+$sandbox-loader-color1:			#fdc9d3;
+$sandbox-loader-color2:			#ed718d;
 $sandbox-indicator-bg:			theme(#e1e1e1,	#2d2e30);
 $upload-preview-bg:				theme(#f0f0f0,	#555758);
 

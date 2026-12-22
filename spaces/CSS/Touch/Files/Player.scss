@@ -213,13 +213,12 @@
 }
 
 .loading .p_i_p_lines_pg_bg {
+	@include progress-stripes($progress-stripes-color1, $progress-stripes-color2);
+
 	@if ($DARK_MODE) {
-		background-image: url(/i/progress_dark.gif) !important;
 		box-shadow: none;
 		-webkit-box-shadow: none;
 		-moz-box-shadow: none;
-	} @else {
-		background-image: url(/i/progress.gif) !important;
 	}
 	z-index: 9999;
 }

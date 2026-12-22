@@ -200,7 +200,7 @@
 .gallery__loader {
 	right: 0; left: 0;
 	position: absolute;
-	background: $gallery-loading-bg url(/i/progress.gif) repeat-x;
+	@include progress-stripes($progress-stripes-color1, $progress-stripes-color2);
 	height: 5px;
 	z-index: 9999999;
 	display: none;

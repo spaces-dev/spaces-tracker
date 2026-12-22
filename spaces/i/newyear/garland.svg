@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="420" height="21" viewBox="0 0 420 21">
+	<defs>
+		<linearGradient id="snow" x2="0" y2="1">
+			<stop stop-color="#fff"/>
+			<stop offset=".45" stop-color="#c5eaff"/>
+			<stop offset="1" stop-color="#4799ed"/>
+		</linearGradient>
+		<radialGradient id="glass" cx=".38" cy=".32" r=".7">
+			<stop stop-color="#fff"/>
+			<stop offset=".24" stop-color="#fff" stop-opacity=".95"/>
+			<stop offset=".58" stop-color="#fff" stop-opacity=".25"/>
+			<stop offset="1" stop-color="#fff" stop-opacity="0"/>
+		</radialGradient>
+		<filter id="glow" x="-150%" y="-150%" width="400%" height="400%">
+			<feGaussianBlur stdDeviation="3"/>
+		</filter>
+		<g id="lamp">
+			<rect x="-.9" y="-4" width="1.8" height="2" rx=".45" fill="#374761"/>
+			<circle r="4.3" filter="url(#glow)" opacity=".8"/>
+			<circle r="3"/>
+			<circle r="3" fill="url(#glass)"/>
+		</g>
+	</defs>
+	<path fill="none" stroke="#c6e1f6" stroke-width="1" opacity=".56" d="M0 1.18Q3 1.18 6 1.81
+		Q70 15.19 134 1.81Q140 .55 146 1.81Q210 15.19 274 1.81Q280 .55 286 1.81
+		Q350 15.19 414 1.81Q417 1.18 420 1.18"/>
+	<path fill="url(#snow)" d="M0 2.6Q4 2.6 6 3.4L10 2.7Q15 3 18 2L22 2.4Q26 2 28 3.6L32 3Q36 5 41 3.3
+		Q44 3.6 49 2L53 2.6Q57 2 61 3.2L68 2.7Q72 4.8 75 3.7L79 4Q81 2.6 87 2.8L92 1.8
+		Q96 3 101 2.4L104 3.4Q109 2.7 111 3.6Q116 4.4 120 2.6L126 3L131 2Q136 3.5 141 2.3
+		L146 3Q151 1.6 155 2.6L160 2.4Q164 4.2 167 3.4Q172 5 175 3.3L179 3.7L186 2.3
+		Q192 3.4 196 2L201 2.7Q205 2.5 208 3.6L212 3Q217 4.9 222 3.5L226 3.8Q230 2.2 235 2.5
+		L241 1.9Q245 3.3 251 2.6L256 3.6L260 3.1Q264 4.7 269 3L274 3.2Q280 1.5 285 2.6
+		L291 2Q295 3.2 300 2.8L305 3.8L308 3.2Q313 4 316 2.8Q321 3.1 326 2L330 2.5
+		Q334 2 339 3.4L344 3Q348 4.7 353 3.7L357 4Q360 2.5 365 2.8L371 2Q374 3 378 2.4
+		Q383 4 387 3.2L391 3.9Q396 4 401 2.4L406 3Q409 1.8 414 2.3Q417 2.6 420 2.6V0H0Z"/>
+	<path fill="#fff" d="M0 1.4Q8 2.4 15 1L23 1.2Q32 3.8 39 2L48 1Q54 2.5 61 1L70 1.6Q77 3.5 84 1.4
+		L98 .8Q104 2.6 111 1.5Q117 2.8 124 1.4L137 .9L146 1.8Q153 .5 165 2.1L176 1.6Q180 2.5 191 1.2
+		L202 1L211 2.5Q218 1.2 224 2L241 .9Q253 2.8 258 1.8L265 2.3L278 1Q285 2 296 1L308 2.3
+		Q313 1 320 1.5L331 1L342 2.4Q350 1.2 355 2.6L370 1Q380 2.2 387 1.6L394 2.5Q406 .5 420 1.4V0H0Z"/>
+	<use xlink:href="#lamp" transform="translate(13 6.8)" fill="#ffb33f"/>
+	<use xlink:href="#lamp" transform="translate(44 10.2) scale(0.78)" fill="#73cbff"/>
+	<use xlink:href="#lamp" transform="translate(78 11.1) scale(0.73)" fill="#ff4d59"/>
+	<use xlink:href="#lamp" transform="translate(114 8.8) scale(0.95)" fill="#ffb33f"/>
+	<use xlink:href="#lamp" transform="translate(150 5.5) scale(0.8)" fill="#72eb95"/>
+	<use xlink:href="#lamp" transform="translate(183 10.0) scale(0.75)" fill="#ff4d59"/>
+	<use xlink:href="#lamp" transform="translate(217 11.9) scale(0.96)" fill="#ffb33f"/>
+	<use xlink:href="#lamp" transform="translate(254 8.1) scale(0.75)" fill="#73cbff"/>
+	<use xlink:href="#lamp" transform="translate(290 5.5) scale(0.79)" fill="#ff4d59"/>
+	<use xlink:href="#lamp" transform="translate(323 10.9) scale(0.97)" fill="#ffb33f"/>
+	<use xlink:href="#lamp" transform="translate(357 11.1) scale(0.73)" fill="#72eb95"/>
+	<use xlink:href="#lamp" transform="translate(392 8.7) scale(0.85)" fill="#73cbff"/>
+</svg>

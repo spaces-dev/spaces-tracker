@@ -1,0 +1,389 @@
+@use "Common/Theme" as *;
+@use "Common/Utils" as *;
+@use "Touch/Base/Breakpoints" as breakpoint;
+@use "spacepack/build/variables" as *;
+
+$image-theme: if($DARK_MODE, "_dark", "");
+
+@mixin garland {
+	background: url('/i/newyear/garland.svg?r=2') 0 0 / 420px 21px repeat-x;
+	height: 21px;
+}
+
+@mixin decor {
+	content: "";
+	pointer-events: none;
+	position: absolute;
+}
+
+/* Позиция в процентах держит снежинку целиком внутри блока, а в px от верха - выше плашки статуса. */
+@function snowflakes($flakes) {
+	$layers: ();
+
+	@each $image, $x, $y, $size in $flakes {
+		$layers: append($layers, url('/i/newyear/snowflake_#{$image}.svg?r=1') #{$x} #{$y} / #{$size} no-repeat, comma);
+	}
+
+	@return $layers;
+}
+
+$info-snowflakes: (
+	(1 78% 60px 21px),
+	(2 57% 46px 19px),
+	(3 95% 88px 14px),
+	(1 67% 88px 12px),
+	(2 45% 90px 11px),
+	(3 82% 36px 13px),
+	(1 38% 34px 11px),
+	(3 62% 97% 9px),
+	(2 89% 98% 10px),
+	(1 9% 97% 9px)
+);
+
+$tools-snowflakes: (
+	(2 2% 78% 13px),
+	(3 29% 18% 10px),
+	(1 37.5% 82% 11px),
+	(2 63% 20% 11px),
+	(3 70% 80% 10px),
+	(1 98% 24% 13px)
+);
+
+/* Снежинки стоят на границах кнопок, чтобы не попадать под иконки и подписи. */
+$footer-snowflakes: (
+	(1 20% 25px 11px),
+	(3 40% 9px 10px),
+	(2 60% 27px 12px),
+	(3 80% 12px 10px)
+);
+
+@if $PC {
+	$info-snowflakes: join($info-snowflakes, (
+		(3 26% 72px 14px),
+		(1 34% 90px 17px),
+		(2 51% 84px 12px),
+		(1 70% 40px 12px),
+		(3 88% 62px 12px),
+		(2 30% 97% 10px)
+	));
+	$tools-snowflakes: join($tools-snowflakes, (
+		(3 6% 22% 10px),
+		(1 94% 76% 10px)
+	));
+	$footer-snowflakes: (
+		(2 10% 26px 12px),
+		(3 20% 10px 10px),
+		(1 30% 28px 12px),
+		(3 40% 14px 10px),
+		(1 50% 25px 12px),
+		(2 60% 12px 13px),
+		(3 70% 30px 12px),
+		(1 80% 14px 15px)
+	);
+}
+
+/* Наводим новогодний вайб<s>код</s> :) */
+.root--newyear {
+	.header {
+		&__icon, &__avatar, .ico_logo_newyear {
+			z-index: 2;
+		}
+
+		.site-logo {
+			position: relative;
+			top: 2px;
+			z-index: 2;
+		}
+
+		.ico_header_logo_newyear, .ico_logo_newyear {
+			position: relative;
+
+			&::after {
+				@include decor;
+
+				background: url('/i/newyear/logo_hat#{$image-theme}.png?r=11') 0 0 / 100% auto no-repeat;
+				height: 86%;
+				right: 4%;
+				top: -14%;
+				transform: rotate(-28deg);
+				width: 12.8%;
+			}
+		}
+	}
+
+	.site-logo__accent {
+		position: relative;
+
+		&::after {
+			@include decor;
+
+			background: url('/i/newyear/logo_hat#{$image-theme}.png?r=11') 0 0 / 100% auto no-repeat;
+			height: 0.8em;
+			left: -0.13em;
+			top: -0.18em;
+			transform: rotate(53deg) scaleX(-1);
+			width: 0.7em;
+		}
+	}
+
+	/* В открытом сайдбаре псевдоэлементы шапки заняты его затемнением и тенью, а .header__items сдвинут на его ширину. */
+	.page-layout--sidebar-open .header__items::before {
+		@include decor;
+		@include garland;
+
+		left: calc(-1 * var(--layout-sidebar-width));
+		right: var(--layout-sidebar-width);
+		top: 0;
+		z-index: 1;
+	}
+
+	.page-layout:not(.page-layout--sidebar-open) .header {
+		&::before {
+			@include decor;
+			@include garland;
+
+			left: 0;
+			right: 0;
+			top: 0;
+			z-index: 1;
+		}
+
+		&::after {
+			@include decor;
+
+			@if not $DARK_MODE {
+				background:
+					url('/i/newyear/header_left.png?r=10') left -7.5px bottom 31px / 81.5px auto no-repeat,
+					url('/i/newyear/header_right.png?r=10') right -7.5px bottom 31px / 81.5px auto no-repeat;
+			}
+
+			bottom: -38px;
+			left: 0;
+			right: 0;
+			top: 0;
+			transition: opacity 0.2s ease;
+			z-index: 1;
+		}
+
+		/* Свисающий снег не должен выглядывать из-под спрятанной шапки. */
+		&--hidden::after,
+		&--floating:not(.header--revealed)::after {
+			opacity: 0;
+		}
+
+		@media all and (min-width: breakpoint.$wide-screen) {
+			&::after {
+				@if $DARK_MODE {
+					background: url('/i/newyear/header_flakes.svg?r=2') left top no-repeat;
+				} @else {
+					background:
+						url('/i/newyear/header_left_wide.png?r=10') left bottom 26.5px / 118px auto no-repeat,
+						url('/i/newyear/header_right_wide.png?r=10') right bottom 5px / 94px auto no-repeat,
+						url('/i/newyear/header_flakes.svg?r=2') left top no-repeat;
+				}
+			}
+		}
+	}
+
+	@if not $DARK_MODE {
+		&.not_auth .page-layout:not(.page-layout--sidebar-open) .header::after {
+			@media all and (min-width: breakpoint.$wide-screen) {
+				background:
+					url('/i/newyear/header_left_wide.png?r=10') left bottom 26.5px / 118px auto no-repeat,
+					url('/i/newyear/header_right_guest.png?r=10') right bottom 29.5px / 103.5px auto no-repeat,
+					url('/i/newyear/header_flakes.svg?r=2') left top no-repeat;
+			}
+		}
+	}
+
+	.ajax-loader {
+		@include progress-stripes($newyear-loader-red, $newyear-loader-white);
+	}
+
+	.footer {
+		position: relative;
+
+		&::before {
+			@include decor;
+
+			$edge: url('/i/newyear/footer_snow#{$image-theme}.svg?r=2') 0 12px / 420px auto repeat-x;
+
+			@if $DARK_MODE {
+				background: $edge;
+			} @else {
+				background:
+					url('/i/newyear/header_left.png?r=10') left -7.5px top 3px / 81.5px auto no-repeat,
+					url('/i/newyear/header_right.png?r=10') right -7.5px top 3px / 81.5px auto no-repeat,
+					$edge;
+			}
+
+			height: 22px;
+			left: 0;
+			right: 0;
+			top: -12px;
+			z-index: 11;
+		}
+
+		&__links-wrapper {
+			background: snowflakes($footer-snowflakes);
+		}
+	}
+
+	.user-profile {
+		@if $DARK_MODE {
+			background: url('/i/newyear/snowfall.svg?r=3') right top, $newyear-profile-bg !important;
+		} @else {
+			background: $newyear-profile-bg !important;
+		}
+
+		&__info {
+			@if $DARK_MODE {
+				background: snowflakes($info-snowflakes), $newyear-profile-moonlight;
+			} @else {
+				background: $newyear-profile-moonlight;
+			}
+
+			position: relative;
+
+			&::before {
+				@include decor;
+
+				--newyear-fir-width: 104px;
+
+				@supports (width: min(1px, 1px)) {
+					--newyear-fir-width: max(104px, min(180px, calc(100% - 245px)));
+				}
+
+				$fir: url('/i/newyear/fir#{$image-theme}.png?r=11') right top / var(--newyear-fir-width) auto no-repeat;
+
+				@if $DARK_MODE {
+					background: $fir;
+				} @else {
+					background:
+						$fir,
+						url('/i/newyear/icicles.png?r=10') 67.5px 4px / 120px auto no-repeat,
+						url('/i/newyear/flakes.png?r=2') right 9px bottom / 48px auto no-repeat,
+						url('/i/newyear/frost_left.png?r=2') left bottom / 130px auto no-repeat,
+						url('/i/newyear/frost_right.png?r=2') right 9px bottom / 210px auto no-repeat;
+				}
+
+				bottom: 0;
+				left: 0;
+				right: -9px;
+				top: -15px;
+			}
+		}
+
+		.user__info {
+			position: relative;
+		}
+
+		.user__ava {
+			position: relative;
+
+			&::after {
+				@include decor;
+
+				background: url('/i/newyear/avatar#{$image-theme}.png?r=12') 0 0 / 100% auto no-repeat;
+				height: 113px;
+				left: -24.5px;
+				top: -27.5px;
+				width: 109px;
+			}
+
+			.bordered {
+				background-color: $newyear-profile-label-bg;
+			}
+		}
+
+		.user__status {
+			background: $newyear-status-bg;
+			box-shadow: 0 0 0 1px $newyear-status-border;
+
+			&::before {
+				border: 9px solid transparent;
+				border-bottom-color: $newyear-status-border;
+				bottom: 100%;
+				content: "";
+				left: 31px;
+				position: absolute;
+			}
+
+			&::after {
+				border-bottom-color: $newyear-status-bg;
+			}
+		}
+
+		> .user__tools {
+			border-color: $newyear-tools-border;
+
+			&:not(.user__tools_last) {
+				box-shadow: $newyear-tools-shadow;
+			}
+
+			@if $DARK_MODE {
+				background: snowflakes($tools-snowflakes);
+			} @else {
+				&::before {
+					@include decor;
+
+					--newyear-frost-width: 34%;
+
+					@supports (width: min(1px, 1px)) {
+						--newyear-frost-width: min(34%, 130px);
+					}
+
+					background:
+						url('/i/newyear/tools_frost_left.png?r=2') left bottom / var(--newyear-frost-width) 36px no-repeat,
+						url('/i/newyear/tools_frost_right.png?r=2') right bottom / var(--newyear-frost-width) 36px no-repeat;
+					bottom: 0;
+					left: 0;
+					right: 0;
+					top: 0;
+				}
+
+				&::after {
+					@include decor;
+
+					background:
+						url('/i/newyear/tools_left.png?r=10') left top / 70.5px auto no-repeat,
+						url('/i/newyear/tools_right.png?r=10') right top / 96.5px auto no-repeat;
+					bottom: -8px;
+					left: -6.5px;
+					right: -7px;
+					top: -12px;
+				}
+			}
+
+			.table__cell {
+				background: $newyear-tools-bg;
+				border-color: $newyear-tools-separator;
+				box-shadow: inset 0 0 0 1px $newyear-tools-highlight;
+
+				.stnd-link, .user__tools-link {
+					background-color: transparent;
+
+					@if $PC {
+						&:hover {
+							background-color: $newyear-tools-hover-bg;
+						}
+					}
+
+					&:active, &.clicked {
+						background-color: $newyear-tools-clicked-bg;
+					}
+				}
+			}
+		}
+
+		> .user__tools ~ * {
+			background: $content-bg;
+		}
+
+		@media all and (min-width: 360px) {
+			.user__info {
+				padding-right: 24px;
+			}
+		}
+	}
+}

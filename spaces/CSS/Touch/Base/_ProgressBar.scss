@@ -20,7 +20,13 @@
 	background: $progress-bar-runner-light-bg;
 }
 .progress-item__runner_anim{
-	background: $progress-bar-runner-light-bg url(/i/progress.gif?r=1) repeat-x
+	@include progress-stripes($progress-stripes-color1, $progress-stripes-color2);
+}
+
+@keyframes progress-stripes {
+	to {
+		background-position-x: 20px;
+	}
 }
 
 .progress-item_top{

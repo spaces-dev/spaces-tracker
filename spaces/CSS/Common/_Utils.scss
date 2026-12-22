@@ -231,3 +231,8 @@ $icon-to-align-fix: (
 		/*!__PURE__*/ opacity: 1
 	}
 }
+
+@mixin progress-stripes($color1, $color2) {
+	animation: progress-stripes 1s linear infinite;
+	background: linear-gradient(135deg, $color1 25%, $color2 25% 50%, $color1 50% 75%, $color2 75%) 0 0 / 20px 20px;
+}

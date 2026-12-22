@@ -1580,7 +1580,7 @@ a.link-blue:active {
 	position: fixed;
 	z-index: 999998;
 	top: 0;
-	background: $sandbox-lodader-bg url(/i/progress_red.gif?r=1) repeat-x;
+	@include progress-stripes($sandbox-loader-color1, $sandbox-loader-color2);
 	height: 4px;
 	left: 0;
 	right: 0;
