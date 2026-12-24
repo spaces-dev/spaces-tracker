@@ -747,6 +747,7 @@
   "/js/touch/pages/chat/miniGames/rating.js",
   "/js/touch/pages/gifts/list.js",
   "/js/touch/pages/services/cash.js",
+  "/js/touch/pages/user/miniGamesRating.js",
   "/js/touch/photos_slider.js",
   "/js/touch/pic_generator.js",
   "/js/touch/placeholder.js",

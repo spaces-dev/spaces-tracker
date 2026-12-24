@@ -11,7 +11,7 @@ const CHAT_HINT_STORAGE_KEY = `mini-games-chat-hint:${Spaces.params.nid}`;
 
 module.on("componentpage", () => {
 	const gameSelector = getPopperById("mini_games_selector");
-	const hint = getPopperById("mini_games_chat_hint");
+	const hasHint = document.getElementById("mini_games_chat_hint") != null;
 	const gameButton = document.querySelector('[data-popper-id="mini_games_selector"]');
 	let closeTimer;
 	let closeRequested = false;
@@ -51,9 +51,11 @@ module.on("componentpage", () => {
 			}
 
 			case "MINI_GAMES_SELECTED": {
-				if (payload.challenge) {
+				if (challenge?.messageId) {
 					sendChallengeMessage(challenge, payload);
 					window.scrollTo({ top: 0, behavior: 'smooth' });
+				} else if (challenge) {
+					sendProfileChallenge(challenge, payload);
 				}
 				closeImmediately();
 				break;
@@ -99,7 +101,8 @@ module.on("componentpage", () => {
 	}, "MINI_GAMES_WIDGET");
 
 	const paymentForm = useMiniGamesPayment(port, gameSelector.$content());
-	if (!openFromUrl && !localStorage.getItem(CHAT_HINT_STORAGE_KEY)) {
+	if (hasHint && !openFromUrl && !localStorage.getItem(CHAT_HINT_STORAGE_KEY)) {
+		const hint = getPopperById("mini_games_chat_hint");
 		gameButton.addEventListener('click', () => hint.close());
 		hint.element().addEventListener('click', () => gameSelector.open({}, gameButton));
 		gameSelector.on('afterOpen', () => localStorage.setItem(CHAT_HINT_STORAGE_KEY, '1'));
@@ -123,6 +126,8 @@ module.on("componentpage", () => {
 		iframeUrl.searchParams.set("lang", Spaces.params.lang);
 		if (gameSelector.element().dataset.src)
 			iframeUrl.searchParams.set("src", gameSelector.element().dataset.src);
+		if (gameButton.dataset.opponentId)
+			challenge = { ...gameButton.dataset };
 		if (challenge) {
 			iframeUrl.searchParams.set("mode", "challenge");
 			iframeUrl.searchParams.set("opponentId", challenge.opponentId);
@@ -192,7 +197,7 @@ module.on("componentpage", () => {
 	};
 });
 
-async function sendChallengeMessage(challenge, payload) {
+function getChallengeText(payload) {
 	const playUrl = new URL("/chat/join_game/", location.origin);
 	playUrl.searchParams.set("mini_game", payload.activityName);
 	playUrl.searchParams.set("mini_game_activity_session_id", payload.activitySessionId);
@@ -200,15 +205,63 @@ async function sendChallengeMessage(challenge, payload) {
 		playUrl.searchParams.set("mini_game_invite_code", payload.inviteCode);
 	playUrl.searchParams.set("src", "challenge");
 
+	return L("Давай сыграем в {game}. <link>Сыграть</link>", {
+		game: getGameTitle(payload.activityName),
+		link: (content) => `[url=${playUrl}]${content}[/url]`
+	});
+}
+
+function getGameTitle(gameName) {
+	// l10n-set context="mini-game-title"
+	const titles = {
+		"checkers": L("Шашки"),
+		"chess": L("Шахматы"),
+		"find-cat": L("Найти Кота"),
+		"find-differences": L("Найди отличия"),
+		"find-objects": L("Поиск предметов"),
+		"match3-battle": L("Битва три-в-ряд"),
+		"pool": L("Бильярд"),
+		"worms-armageddon": L("Червячки"),
+	};
+	return titles[gameName] ?? L("Мини-игры");
+	// l10n-reset
+}
+
+async function sendProfileChallenge(challenge, payload) {
+	const rooms = JSON.parse(challenge.rooms);
+	const room = rooms[payload.activityName] ?? rooms.default;
+	const text = getChallengeText(payload);
+	let response = await Spaces.asyncApi("chat.sendMessage", {
+		CK: null,
+		Rid: room.id,
+		to: challenge.opponentName,
+		To_user_id: challenge.opponentId,
+		msg: text,
+	});
+	if (response.code != 0) {
+		response = await Spaces.asyncApi("mail.sendMessage", {
+			CK: null,
+			user: challenge.opponentName,
+			texttT: text,
+		});
+	}
+	if (response.code != 0) {
+		showToast({
+			severity: "error",
+			text: Spaces.apiError(response),
+		});
+	}
+	Spaces.redirect(room.url);
+}
+
+async function sendChallengeMessage(challenge, payload) {
 	const response = await Spaces.asyncApi("chat.sendMessage", {
 		CK: null,
 		Rid: challenge.roomId,
 		to: challenge.opponentName,
 		To_user_id: challenge.opponentId,
 		A_msg_id: challenge.messageId,
-		msg: L("Приглашаю вас в игру. <link>Сыграть</link>", {
-			link: (content) => `[url=${playUrl}]${content}[/url]`
-		}),
+		msg: getChallengeText(payload),
 	});
 	if (response.code != 0) {
 		showToast({

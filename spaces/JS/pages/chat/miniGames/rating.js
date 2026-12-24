@@ -7,6 +7,10 @@ module.on("componentpage", () => {
 		if (ratingElement)
 			loadMiniGamesRating(ratingElement);
 	});
+
+	const userRatingElement = document.querySelector('#mini_games_user_rating [data-action="mini_games_profile_open"]');
+	if (userRatingElement)
+		loadMiniGamesRating(userRatingElement);
 });
 
 async function loadMiniGamesRating(ratingElement) {
@@ -15,7 +19,8 @@ async function loadMiniGamesRating(ratingElement) {
 	ratingElement.dataset.busy = true;
 	const ratingText = ratingElement.querySelector('.js-text');
 
-	const miniGamesWidget = document.getElementById('mini_games_dialog');
+	const miniGamesWidget = document.getElementById('mini_games_dialog') ??
+		document.getElementById('mini_games_dialog_template');
 	const url = ratingElement.dataset.ratingUrl + ratingElement.dataset.userId;
 	let rating;
 	try {

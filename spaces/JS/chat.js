@@ -20,8 +20,11 @@ import { copyToClipboard } from './core/clipboard';
 let focusIntersectionObserver;
 let removeKeyboardOpenListener;
 let sendMessageRequest;
+let missedMessagesTimer;
 
 var CHAT_REFRESH_INTERVAL = 30 * 1000;
+// LP отсчитывает события с точностью до секунды и пропускает пришедшие в секунду загрузки страницы.
+const MISSED_MESSAGES_DELAY = 1000;
 var tpl = {
 	recipient: function (data) {
 		return '<span class="m">' +
@@ -458,6 +461,8 @@ var Chat = {
 			}
 		});
 
+		missedMessagesTimer = setTimeout(() => self.loadMissedMessages(), MISSED_MESSAGES_DELAY);
+
 		this.handleFocusedMessages();
 	},
 	handleFocusedMessages() {
@@ -541,6 +546,7 @@ var Chat = {
 	destroy: function () {
 		var self = this;
 		
+		clearTimeout(missedMessagesTimer);
 		self.setManualRefresh(false);
 		pushstream.off("*", "chat");
 		chat_params = messages_list = null;
@@ -600,6 +606,34 @@ var Chat = {
 			onError: function () {
 				last_refresh.req = null;
 				last_refresh.time = Date.now();
+			}
+		});
+	},
+	loadMissedMessages() {
+		const params = this.getApiExtra();
+		if (params.P > 1 || last_refresh.req)
+			return;
+
+		last_refresh.req = Spaces.api("chat.getMessages", { ...params, Last_id: chat_params.lastid || 0 }, (res) => {
+			last_refresh.req = null;
+			if (res.code != 0) {
+				console.error("[loadMissedMessages] " + Spaces.apiError(res));
+				return;
+			}
+
+			const queuedIds = [...messages_queue.ids, ...messages_queue.loading].map(Number);
+			const missedIds = Object.keys(res.widgets).filter((id) => !ge('#msg' + id) && !queuedIds.includes(+id));
+			if (!missedIds.length)
+				return;
+
+			for (const id of missedIds)
+				this.showMessage(id, res.widgets[id]);
+			chat_params.allcnt += missedIds.length;
+			this.cutMessages();
+			Spaces.view.pageNav.replace(res.pagination || '');
+		}, {
+			onError: () => {
+				last_refresh.req = null;
 			}
 		});
 	},
@@ -700,7 +734,12 @@ var Chat = {
 			const prevScroll = window.scrollY;
 			const prevMessagesHeight = messages_list[0].getBoundingClientRect().height;
 			messages_list.removeClass('hide');
-			messages_list.prepend(message);
+			const olderMessage = chatMessages.get().find((el) => +el.id.replace('msg', '') < mid);
+			if (olderMessage) {
+				$(olderMessage).before(message);
+			} else {
+				messages_list.append(message);
+			}
 
 			if (useAutoScroll) {
 				const newMessagesHeight = messages_list[0].getBoundingClientRect().height;

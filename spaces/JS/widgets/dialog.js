@@ -144,16 +144,17 @@ export class Dialog {
 		if (this.isOpen())
 			await this.close();
 
-		if (!this._triggerEvent("beforeOpen"))
+		this.referenceElement = referenceElement;
+		if (!this._triggerEvent("beforeOpen")) {
+			this.referenceElement = undefined;
 			return;
+		}
 
 		this.openerOptions = {
 			...parseDialogOptions(referenceElement),
 			...openerOptions
 		};
 		this.options = { ...this.defaultOptions, ...this.openerOptions };
-
-		this.referenceElement = referenceElement;
 
 		if (!this.isResized()) {
 			this.w = this.options.width;

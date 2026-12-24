@@ -6,6 +6,15 @@
 .user__info{
 	padding-left: 20px;
 	overflow: hidden;
+
+	&--profile {
+		display: flow-root;
+		overflow: visible;
+	}
+}
+
+.user__mini-games-rating {
+	width: max-content;
 }
 
 .table_user .user__info{

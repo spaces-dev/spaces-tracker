@@ -236,8 +236,9 @@ function handleDialogBeforeOpen(e) {
 	paymentForm = useMiniGamesPayment(port, miniGamesDialog.$content());
 
 	const iframeUrl = new URL(miniGamesDialog.element().dataset.url);
-	if (miniGamesDialog.element().dataset.src)
-		iframeUrl.searchParams.set("src", miniGamesDialog.element().dataset.src);
+	const src = miniGamesDialog.opener().dataset.src ?? miniGamesDialog.element().dataset.src;
+	if (src)
+		iframeUrl.searchParams.set("src", src);
 
 	const iframe = document.createElement('iframe');
 	iframe.src = iframeUrl.toString();
