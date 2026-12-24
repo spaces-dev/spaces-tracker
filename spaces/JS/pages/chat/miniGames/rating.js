@@ -1,5 +1,6 @@
 import module from "module";
 import { L } from "../../../core/l10n";
+import Device from "../../../device";
 
 module.on("componentpage", () => {
 	$('#main').on('popper:beforeOpen', '.js-chat_message_menu', function () {
@@ -42,6 +43,8 @@ async function loadMiniGamesRating(ratingElement) {
 		delete ratingElement.dataset.busy;
 	}
 
-	ratingText.textContent = L('Рейтинг в Мини-играх: {rating}', { rating });
+	ratingText.textContent = Device.type == 'touch' && ratingElement.closest('#mini_games_user_rating') ?
+		L('Мини-игры: {rating}', { rating }) :
+		L('Рейтинг в Мини-играх: {rating}', { rating });
 	ratingText.classList.remove('skeleton', 'skeleton--bordered');
 }

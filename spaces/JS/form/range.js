@@ -6,7 +6,7 @@ function initRangeInput(widget) {
 	const input = widget.querySelector('.js-form-range-input');
 	const progress = widget.querySelector('.js-form-range-progress');
 	const valueLabel = widget.querySelector('.js-form-range-value');
-	const percents = widget.querySelector('.js-form-range-percents');
+	const percents = input.getAttribute('percents') === '1';
 	const unlockSidebar = debounce(() => sidebar.lock(false), 300);
 	const onInput = () => {
 		const min = +input.min || 0;

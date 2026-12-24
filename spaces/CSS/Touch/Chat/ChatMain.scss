@@ -760,6 +760,40 @@
 	}
 }
 
+.bot-dna {
+	&__bar {
+		display: flex;
+		height: 10px;
+		border-radius: 5px;
+		overflow: hidden;
+	}
+
+	&__poles {
+		display: flex;
+		justify-content: space-between;
+	}
+
+	&__segment--sanguine,
+	&__slider--sanguine .range-input__progress {
+		background: $chat-bot-temperament-sanguine-color;
+	}
+
+	&__segment--choleric,
+	&__slider--choleric .range-input__progress {
+		background: $chat-bot-temperament-choleric-color;
+	}
+
+	&__segment--melancholic,
+	&__slider--melancholic .range-input__progress {
+		background: $chat-bot-temperament-melancholic-color;
+	}
+
+	&__segment--phlegmatic,
+	&__slider--phlegmatic .range-input__progress {
+		background: $chat-bot-temperament-phlegmatic-color;
+	}
+}
+
 .bot-command-row {
 	&__title {
 		display: flex;

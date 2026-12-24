@@ -46,6 +46,7 @@ module.on('componentpage', () => {
 	const textarea = document.getElementById('text');
 	const textareaWrapper = textarea.closest('.js-textarea_wrapper');
 	const highlight = document.getElementById('ai_bot_command_highlight');
+	const declineHint = document.getElementById('ai_bot_decline_hint');
 	const button = form.querySelector('.js-action_link[data-action="ai_bot_commands"]');
 	const buttonIcon = button.querySelector('.js-ico');
 	const popper = getPopperById('ai_bot_commands');
@@ -54,6 +55,8 @@ module.on('componentpage', () => {
 	let currentQuery = '';
 	let activeIndex = 0;
 	let previousValue = textarea.value;
+	let declineToken;
+	const mayDecline = new Map();
 	const buttonGameTimer = document.getElementById('ai_bot_game_timer');
 
 	const updateGameTimers = () => {
@@ -105,11 +108,41 @@ module.on('componentpage', () => {
 		return undefined;
 	};
 
+	const getRelationshipKey = (command) => `${command.dataset.botId}:${command.dataset.private}`;
+
+	const loadRelationships = () => {
+		const commands = new Map();
+		for (const command of getCommands()) {
+			if (command.dataset.canDecline == 1)
+				commands.set(getRelationshipKey(command), command);
+		}
+		commands.forEach(async (command, key) => {
+			const response = await Spaces.asyncApi('chat.aiBots.relationship', {
+				Rid: popper.element().dataset.roomId,
+				Bot_id: command.dataset.botId,
+				Private: command.dataset.private,
+			});
+			if (response.code == 0)
+				mayDecline.set(key, response.relationship.mayDeclineCommands);
+		});
+	};
+
+	const updateDeclineHint = (command) => {
+		const token = command?.dataset.token;
+		if (token == declineToken)
+			return;
+		declineToken = token;
+		const canDecline = command?.dataset.canDecline == 1;
+		declineHint.hidden = !(canDecline && mayDecline.get(getRelationshipKey(command)));
+	};
+
 	const updateHighlight = () => {
 		const token = getSelectedToken(textarea.value);
-		const isPrivate = !!token?.includes('@') && findCommand(token).dataset.private == 1;
+		const command = token && findCommand(token);
+		const isPrivate = !!token?.includes('@') && command.dataset.private == 1;
 		textareaWrapper.classList.toggle('text-input__wrap--bot-private', isPrivate);
 		highlight.hidden = !token;
+		updateDeclineHint(command);
 		if (!token)
 			return;
 
@@ -166,8 +199,10 @@ module.on('componentpage', () => {
 		updateGameTimers();
 		for (const { user_id: userId, energy } of response.energies)
 			updateEnergy(popper.element().dataset.roomId, userId, energy);
-		if (popper.isOpen())
+		if (popper.isOpen()) {
 			filterCommands(currentQuery);
+			loadRelationships();
+		}
 		updateHighlight();
 	};
 
@@ -289,7 +324,10 @@ module.on('componentpage', () => {
 		highlight.scrollTop = textarea.scrollTop;
 	};
 
-	const handlePopperOpen = () => buttonIcon.classList.replace('ico_bots_robot', 'ico_bots_robot_black');
+	const handlePopperOpen = () => {
+		buttonIcon.classList.replace('ico_bots_robot', 'ico_bots_robot_black');
+		loadRelationships();
+	};
 
 	const handlePopperClose = () => buttonIcon.classList.replace('ico_bots_robot_black', 'ico_bots_robot');
 
