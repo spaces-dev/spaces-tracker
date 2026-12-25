@@ -2,10 +2,12 @@
 @use "Common/Utils" as *;
 @use "spacepack/build/variables" as *;
 
-#chat_msg_form {
+.chat-form {
 	background: $content-bg;
 	padding-top: 7px;
+}
 
+#chat_msg_form {
 	.text-input__wrap--bot-private {
 		#text {
 			background: $chat-message-private-bg;
@@ -924,6 +926,22 @@
 			bottom: -15px;
 			top: -15px;
 			z-index: 1;
+		}
+	}
+
+	&__reply {
+		display: inline-block;
+		position: relative;
+		margin: 0 4px 0 8px;
+
+		&::before {
+			content: '';
+			position: absolute;
+			left: -15px;
+			right: -4px;
+			bottom: -15px;
+			top: -15px;
+			z-index: 2;
 		}
 	}
 
