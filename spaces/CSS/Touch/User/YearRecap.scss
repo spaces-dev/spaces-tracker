@@ -6,7 +6,8 @@ $gold: #e8c15a;
 
 @include embed-sprite("ico_ny_recap") {
 	display: inline-block;
-	vertical-align: middle;
+	margin-right: $icon-right-margin;
+	@include icon-middle-align(16);
 }
 @include define-icon("ico_ny_recap", "badge_pioneer");
 @include define-icon("ico_ny_recap", "badge_veteran");
@@ -42,6 +43,7 @@ $gold: #e8c15a;
 
 	.ico_ny_recap_globe {
 		margin: -4px 0;
+		vertical-align: middle;
 	}
 
 	&__title {
