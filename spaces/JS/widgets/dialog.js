@@ -45,6 +45,7 @@ const tpl = {
 
 export class Dialog {
 	dialogElement;
+	backdropElement;
 	referenceElement;
 	defaultOptions = {};
 	openerOptions = {};
@@ -63,13 +64,25 @@ export class Dialog {
 			minHeight: 480,
 			width: 360,
 			height: 640,
+			viewportMargin: 0,
 			preserveAspectRatio: true,
+			modal: false,
+			animation: true,
 			title: "",
 			...parseDialogOptions(this.element()),
 			...options,
 		});
 		dialogInstances.set(dialogElement, this);
 		document.body.appendChild(this.dialogElement);
+
+		if (this.options.modal) {
+			this.collapsible = false;
+			this.backdropElement = document.createElement('div');
+			this.backdropElement.className = 'dialog-backdrop';
+			this.backdropElement.addEventListener('click', () => this.close());
+			this.dialogElement.before(this.backdropElement);
+			return;
+		}
 
 		for (const direction of ['top', 'left', 'bottom', 'right']) {
 			const resizeElement = document.createElement('div');
@@ -156,6 +169,9 @@ export class Dialog {
 		};
 		this.options = { ...this.defaultOptions, ...this.openerOptions };
 
+		this.dialogElement.classList.toggle('dialog--no-animation', !this.options.animation);
+		this.backdropElement?.classList.toggle('dialog-backdrop--no-animation', !this.options.animation);
+
 		if (!this.isResized()) {
 			this.w = this.options.width;
 			this.h = this.options.height;
@@ -168,6 +184,7 @@ export class Dialog {
 		this.dialogElement.getBoundingClientRect();
 		this.dialogElement.classList.add('dialog--transition-out');
 		this.dialogElement.dataset.dialogOpen = "true";
+		this.backdropElement?.classList.add('dialog-backdrop--visible');
 
 		if (this.options.clickedClass)
 			this.referenceElement.classList.add(this.options.clickedClass);
@@ -177,9 +194,11 @@ export class Dialog {
 		this._triggerEvent("afterOpen");
 		dialogOpenInstances.push(this);
 
-		await waitTransitionEnd(this.dialogElement);
+		if (this.options.animation)
+			await waitTransitionEnd(this.dialogElement);
 		this.dialogElement.classList.remove('dialog--transition-out');
-		void this.handleResize();
+		if (this.isOpen())
+			void this.handleResize();
 	}
 
 	async toggle() {
@@ -198,6 +217,7 @@ export class Dialog {
 			return;
 
 		document.body.classList.remove('root--no-scroll');
+		this.backdropElement?.classList.remove('dialog-backdrop--visible');
 
 		if (dialogInstances.has(this)) {
 			this.dialogElement.classList.add('dialog--transition-in');
@@ -250,6 +270,9 @@ export class Dialog {
 	}
 
 	update() {
+		if (this.options.modal)
+			return;
+
 		const dialogHeader = this.dialogElement.querySelector('.js-dialog_header');
 		dialogHeader.innerHTML = tpl.header({
 			title: this.options.title,
@@ -369,7 +392,13 @@ export class Dialog {
 		if (this.isResized()) {
 			[this.w, this.h] = resizeLimit(this.w, this.h, viewportWidth, viewportHeight);
 		} else {
-			[this.w, this.h] = resizeLimit(this.options.width, this.options.height, viewportWidth, viewportHeight);
+			const margin = this.options.viewportMargin * 2;
+			[this.w, this.h] = resizeLimit(
+				this.options.width,
+				this.options.height,
+				viewportWidth - margin,
+				viewportHeight - margin
+			);
 		}
 
 		if (this.isMoved()) {
@@ -399,12 +428,12 @@ export class Dialog {
 	updateMode() {
 		this.dialogElement.classList.toggle('dialog--mode-window', isWideScreen());
 		this.dialogElement.classList.toggle('dialog--mode-fullscreen', !isWideScreen());
-		document.body.classList.toggle('root--no-scroll', !isWideScreen() && !this.isCollapsed());
+		document.body.classList.toggle('root--no-scroll', (this.options.modal || !isWideScreen()) && !this.isCollapsed());
 	}
 
 	async handleResize() {
 		this.updateMode();
-		if (isWideScreen() && !this.isCollapsed()) {
+		if (isWideScreen() && !this.isCollapsed() && !this.options.modal) {
 			this.startWindowMode();
 		} else {
 			this.stopWindowMode();
@@ -429,6 +458,7 @@ export class Dialog {
 	destroy() {
 		dialogInstances.delete(this.dialogElement);
 		this.close();
+		this.backdropElement?.remove();
 		$(this.dialogElement).remove();
 	}
 }
@@ -478,7 +508,10 @@ function parseDialogOptions(element) {
 		minHeight: "number",
 		width: "number",
 		height: "number",
+		viewportMargin: "number",
 		preserveAspectRatio: "bool",
+		modal: "bool",
+		animation: "bool",
 		clickedClass: "string",
 		title: "string",
 	}, 'dialog');
@@ -491,6 +524,11 @@ module.on("componentpage", () => {
 	window.addEventListener('resize', handleResize);
 
 	$('body')
+		.on('keydown' + NS, (e) => {
+			const dialog = dialogOpenInstances[dialogOpenInstances.length - 1];
+			if (e.key === 'Escape' && dialog?.options.modal)
+				dialog.close();
+		})
 		.on('click' + NS, '.js-dialog_open, .js-action_link[data-action="dialog_open"]', function (e) {
 			e.preventDefault();
 

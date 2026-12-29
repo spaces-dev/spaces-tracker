@@ -1,0 +1,484 @@
+@use "Common/Theme" as *;
+@use "Common/Utils" as *;
+@use "spacepack/build/variables" as *;
+
+$gold: #e8c15a;
+
+@include embed-sprite("ico_ny_recap") {
+	display: inline-block;
+	vertical-align: middle;
+}
+@include define-icon("ico_ny_recap", "badge_pioneer");
+@include define-icon("ico_ny_recap", "badge_veteran");
+@include define-icon("ico_ny_recap", "globe");
+
+.year-recap-widget {
+	background:
+		url('/i/newyear/snowflake_1.svg?r=1') right 44px top 7px / 18px no-repeat,
+		url('/i/newyear/snowflake_1.svg?r=1') right 18px top 9px / 10px no-repeat,
+		url('/i/newyear/snowflake_2.svg?r=1') right 30px bottom 7px / 15px no-repeat,
+		url('/i/newyear/snowflake_3.svg?r=1') right 70px bottom 10px / 11px no-repeat,
+		$newyear-recap-bg;
+
+	.stnd-link {
+		background-color: transparent;
+		color: $newyear-recap-text !important;
+
+		@if $PC {
+			&:hover {
+				background-color: rgba(#fff, .1);
+			}
+		}
+
+		&:active {
+			background-color: rgba(#000, .18);
+		}
+	}
+
+	.stnd-link_arr::after {
+		filter: brightness(0) invert(1);
+		opacity: .8;
+	}
+
+	.ico_ny_recap_globe {
+		margin: -4px 0;
+	}
+
+	&__title {
+		margin-bottom: 2px;
+		color: #fff;
+		font-weight: bold;
+	}
+}
+
+.year-recap-loader {
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #000;
+}
+
+.year-recap {
+	background: #123;
+	color: #fff;
+
+	&--gold.dialog--mode-window {
+		box-shadow: 0 0 0 2px $gold;
+	}
+
+	&.dialog--mode-window {
+		overflow: visible;
+	}
+
+	&__cards {
+		display: flex;
+		flex: 1;
+		min-height: 0;
+		overflow-x: auto;
+		overflow-y: hidden;
+		overscroll-behavior: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		border-radius: inherit;
+		cursor: grab;
+
+		&::-webkit-scrollbar {
+			display: none;
+		}
+
+		&--mouse-drag {
+			scroll-snap-type: none;
+
+			&:active {
+				cursor: grabbing;
+			}
+		}
+	}
+
+	&__card {
+		flex: 0 0 100%;
+		min-width: 0;
+		scroll-snap-align: start;
+		scroll-snap-stop: always;
+	}
+
+	&__loading {
+		margin: auto;
+	}
+
+	&__header {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		padding: 0 22px 48px;
+		border-radius: inherit;
+		background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.35) 50%, transparent);
+		pointer-events: none;
+
+		@media (orientation: landscape) {
+			.dialog--mode-fullscreen & {
+				padding-bottom: 8px;
+			}
+		}
+	}
+
+	&__progress {
+		display: flex;
+		min-height: 27px;
+		pointer-events: auto;
+	}
+
+	&__progress-item {
+		flex: 1;
+		padding: 12px 2px;
+		cursor: pointer;
+
+		&::before {
+			content: "";
+			display: block;
+			height: 3px;
+			border-radius: 2px;
+			background: rgba(255, 255, 255, 0.35);
+		}
+
+		&--active::before {
+			background: #fff;
+
+			.year-recap--gold & {
+				background: $gold;
+			}
+		}
+	}
+
+	&__title {
+		display: flex;
+		justify-content: space-between;
+		margin: -4px 2px 0;
+	}
+
+	&__close {
+		position: absolute;
+		top: 40px;
+		right: 12px;
+		padding: 8px;
+		border: 0;
+		background: none;
+		color: inherit;
+		cursor: pointer;
+
+		svg {
+			display: block;
+			width: 24px;
+			height: 24px;
+			fill: currentColor;
+		}
+	}
+
+	&__arrow {
+		display: none;
+		position: absolute;
+		top: 50%;
+		width: 48px;
+		height: 48px;
+		margin-top: -24px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.2);
+		color: #fff;
+		cursor: pointer;
+		transition: background .15s ease;
+
+		.dialog--mode-window &:not(.hide) {
+			display: block;
+		}
+
+		&:hover {
+			background: rgba(255, 255, 255, 0.4);
+		}
+
+		svg {
+			display: block;
+			width: 32px;
+			height: 32px;
+			margin: 0 auto;
+		}
+
+		&--prev {
+			right: 100%;
+			margin-right: 16px;
+
+			svg {
+				transform: rotate(90deg);
+			}
+		}
+
+		&--next {
+			left: 100%;
+			margin-left: 16px;
+
+			svg {
+				transform: rotate(-90deg);
+			}
+		}
+	}
+}
+
+.year-recap-card {
+	display: flex;
+	flex-direction: column;
+	position: relative;
+	height: 100%;
+	padding: 0 24px 24px;
+	box-sizing: border-box;
+	user-select: none;
+
+	@media (min-height: 800px) {
+		.dialog--mode-window & {
+			font-size: 1.15em;
+		}
+	}
+
+	@media (orientation: landscape) {
+		.dialog--mode-fullscreen & {
+			padding: 64px 48px 16px calc(45% + 24px);
+		}
+	}
+
+	&--cover {
+		background: #0a1a3e;
+	}
+
+	&--cover_newbie {
+		background: #122f5f;
+	}
+
+	&--cover_veteran {
+		background: #060e1c;
+	}
+
+	&--tenure {
+		background: #04479c;
+	}
+
+	&--interests {
+		background: #5f2d92;
+	}
+
+	&--friends {
+		background: #0b5834;
+	}
+
+	&--gifts {
+		background: #8a1218;
+	}
+
+	&--likes {
+		background: #7a1848;
+	}
+
+	&--games {
+		background: #5b2606;
+	}
+
+	&--present {
+		background: #58070b;
+	}
+
+	&--summary {
+		padding-bottom: 16px;
+		background: #053c18;
+
+		@media (orientation: landscape) {
+			.dialog--mode-fullscreen & {
+				padding-top: 48px;
+
+				.stnd-link,
+				.stnd-link:active {
+					height: 36px;
+					line-height: 36px;
+				}
+			}
+		}
+
+		.year-recap-card__image {
+			top: -6%;
+			height: 106%;
+			object-position: 50% 70%;
+		}
+
+		.year-recap-card__content {
+			text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+		}
+
+		// ник без пробелов, иначе длинный ник не переносится
+		.year-recap-card__title {
+			word-break: break-all;
+		}
+	}
+
+	&__image {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+
+		@media (orientation: landscape) {
+			.dialog--mode-fullscreen & {
+				width: 45%;
+				object-position: top;
+				-webkit-mask-image: linear-gradient(to right, #000 70%, transparent);
+				mask-image: linear-gradient(to right, #000 70%, transparent);
+			}
+		}
+	}
+
+	&__space {
+		flex: 0 1 40%;
+
+		@media (orientation: landscape) {
+			.dialog--mode-fullscreen & {
+				display: none;
+			}
+		}
+	}
+
+	&__content {
+		flex: 1 0 auto;
+		position: relative;
+		padding: 16px 0;
+
+		@media (orientation: landscape) {
+			.dialog--mode-fullscreen & {
+				padding: 0 0 12px;
+			}
+		}
+	}
+
+	&__badge {
+		display: block;
+		width: 64px;
+		height: 64px;
+	}
+
+	&__title {
+		margin-bottom: 8px;
+		font-size: 1.715em;
+		line-height: 1.2;
+		font-weight: bold;
+
+		&--with-badge {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+		}
+	}
+
+	&__nick {
+		margin: 12px 0 8px;
+		font-size: 2.286em;
+		line-height: 1.2;
+		font-weight: bold;
+		word-break: break-all;
+	}
+
+	&__text {
+		font-size: 1.072em;
+		line-height: 1.4;
+	}
+
+	&__picture {
+		display: block;
+		position: relative;
+		width: auto;
+		max-width: 100%;
+		min-height: 0;
+		max-height: 168px;
+		object-fit: contain;
+		// отступ до кнопки тот же, что от нижнего края карточки до кнопки
+		margin: 0 auto 24px;
+
+		@media (orientation: landscape) {
+			.dialog--mode-fullscreen & {
+				margin-bottom: 16px;
+			}
+		}
+	}
+
+	&__figure {
+		font-size: 2.286em;
+		line-height: 1;
+		font-weight: bold;
+	}
+
+	&__figures {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 12px 16px;
+		margin: 12px 0 16px;
+
+		> :only-child {
+			grid-column: 1 / -1;
+		}
+
+		@media (orientation: landscape) {
+			.dialog--mode-fullscreen & {
+				row-gap: 8px;
+				margin: 0 0 12px;
+
+				.year-recap-card__figure {
+					font-size: 1.75em;
+				}
+			}
+		}
+
+		.year-recap-card__text + & {
+			margin-top: 20px;
+		}
+	}
+
+	&__caption {
+		margin-top: 4px;
+		opacity: 0.85;
+	}
+
+	&__buttons {
+		position: relative;
+
+		.stnd-link,
+		.stnd-link:active {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 8px;
+			height: 44px;
+			padding: 0 12px;
+			border: 0;
+			border-radius: 10px;
+			box-sizing: border-box;
+			background: #fff;
+			box-shadow: none;
+			color: #1b1c1d !important;
+			font-size: 1.072em;
+			line-height: 44px;
+			font-weight: bold;
+			text-align: center;
+
+			.year-recap--gold & {
+				background: $gold;
+			}
+
+			.ico {
+				margin: 0;
+			}
+		}
+	}
+}

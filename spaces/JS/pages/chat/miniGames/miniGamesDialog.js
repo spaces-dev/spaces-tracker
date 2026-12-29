@@ -15,6 +15,7 @@ let dialogCloseTimer;
 let dialogCloseRequested;
 let allowCloseDialog;
 let paymentForm;
+let loginToken;
 
 module.on("componentpage", async () => {
 	const main = $('#main');
@@ -208,10 +209,16 @@ function openSignUp() {
 }
 
 function initMiniGames() {
+	// на профиле шаблон могут отрисовать и рейтинг, и итоги года: второй экземпляр не трогаем
+	if (document.getElementById('mini_games_dialog'))
+		return;
+
 	dialogCloseRequested = false;
 	allowCloseDialog = false;
 
 	const dialogElement = document.querySelector('#mini_games_dialog_template');
+	if (!dialogElement)
+		return;
 	dialogElement.id = 'mini_games_dialog';
 	dialogElement.addEventListener('dialog:beforeOpen', handleDialogBeforeOpen);
 	dialogElement.addEventListener('dialog:expanded', () => {
@@ -273,10 +280,42 @@ function handleDialogClose() {
 	port.unbind();
 	$(miniGamesDialog.content()).html('');
 	miniGamesDialog.setCollapsible(true);
+	// после запуска с отдельным токеном возвращаем токен страницы
+	if (loginToken !== undefined) {
+		miniGamesDialog.element().dataset.token = loginToken;
+		loginToken = undefined;
+	}
 	miniGamesDialog = undefined;
 	paymentForm = undefined;
 	dialogCloseRequested = false;
 	allowCloseDialog = false;
+}
+
+// открывает мини-игры обычным диалогом с переданным токеном входа
+export async function openWithToken(token, opener) {
+	if (!document.getElementById('mini_games_dialog'))
+		initMiniGames();
+
+	const dialog = getDialogById('mini_games_dialog');
+	const element = dialog.element();
+	if (loginToken === undefined)
+		loginToken = element.dataset.token;
+	element.dataset.token = token;
+
+	if (dialog.isOpen()) {
+		const iframe = dialog.content().querySelector('iframe');
+		if (iframe) {
+			// iframe уже запросил AUTH_TOKEN, поэтому перезагружаем его с новым JWT
+			const iframeSrc = iframe.src;
+			iframe.src = 'about:blank';
+			iframe.src = iframeSrc;
+			if (dialog.isCollapsed())
+				await dialog.expand();
+			return;
+		}
+	}
+
+	await dialog.open({}, opener);
 }
 
 function clearDialogCloseTimer() {

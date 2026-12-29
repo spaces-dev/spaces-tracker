@@ -230,6 +230,7 @@ function initWebPush() {
 		return self.registration.showNotification(payload.data.title, {
 			body:		payload.data.body, 
 			icon:		payload.data.icon, 
+			image:		payload.data.image,
 			tag:		payload.data.id, 
 			renotify:	true, 
 			data:		{

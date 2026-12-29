@@ -39,3 +39,7 @@ $newyear-status-border:			theme(#cddce7,	#5a6470);
 /* Полоса загрузки */
 $newyear-loader-red:			theme(#e85662,	#cb4853);
 $newyear-loader-white:			theme(#fffafa,	#eae2e4);
+
+/* Виджет итогов года */
+$newyear-recap-bg:				theme(linear-gradient(100deg, #4a639b, #6f8bc0),	linear-gradient(100deg, #2c3342, #4b5b78));
+$newyear-recap-text:			theme(#e3ebfa,	#c3cddd);
