@@ -108,6 +108,11 @@
 		.dialog[data-dialog-collapsed="true"] & {
 			cursor: pointer;
 		}
+
+		// ширина второй кнопки слева, чтобы название осталось по центру шапки
+		.dialog:not([data-dialog-collapsed="true"]):not(.dialog--no-fullscreen) .dialog__header-button:not(.hide) + .dialog__header-button--fullscreen + & {
+			padding-right: 58px;
+		}
 	}
 
 	&__header-button {
@@ -141,6 +146,26 @@
 		&:hover::after {
 			opacity: 1;
 		}
+
+		@if ($PC) {
+			.dialog--is-fullscreen & {
+				height: 36px;
+
+				&::after {
+					left: 8px;
+					top: 2px;
+					right: 8px;
+					bottom: 2px;
+				}
+			}
+		}
+
+		&--fullscreen {
+			.dialog--no-fullscreen &,
+			.dialog[data-dialog-collapsed="true"] & {
+				display: none;
+			}
+		}
 	}
 
 	&__content {
@@ -151,6 +176,10 @@
 
 	&__resize-border {
 		position: absolute;
+
+		.dialog--mode-fullscreen & {
+			display: none;
+		}
 
 		&--dir-top {
 			height: 8px;

@@ -10,10 +10,14 @@ const dialogInstances = new Map();
 let dialogOpenInstances = [];
 
 const tpl = {
-	header({ title, isCollapsed, collapsible }) {
+	header({ title, isCollapsed, isFullscreen, collapsible }) {
 		return `
 			<div class="dialog__header-button js-dialog_expand_collapse${collapsible ? '' : ' hide'}">
 				${isCollapsed ? tpl.iconExpand() : tpl.iconCollapse()}
+			</div>
+
+			<div class="dialog__header-button dialog__header-button--fullscreen js-dialog_fullscreen">
+				${isFullscreen ? tpl.iconFullscreenExit() : tpl.iconFullscreen()}
 			</div>
 
 			<div class="dialog__header-title js-dialog_header_title">
@@ -29,15 +33,29 @@ const tpl = {
 	},
 	iconExpand() {
 		return `
-			<svg viewBox="0 0 1024 1026.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor">
-				<path d="M256 213q-18 0-30.5 12.5T213 256v299q0 17 12.5 29.5T256 597t30.5-12.5T299 555V299h256q17 0 29.5-12.5T597 256t-12.5-30.5T555 213H256zm512 598q18 0 30.5-12.5T811 768V469q0-17-12.5-29.5T768 427t-30.5 12.5T725 469v256H469q-17 0-29.5 12.5T427 768t12.5 30.5T469 811h299z"/>
+			<svg viewBox="0 -960 960 960" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor">
+				<path d="M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z"/>
 			</svg>
 		`;
 	},
 	iconCollapse() {
 		return `
-			<svg viewBox="0 0 1024 1026.5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor">
-				<path d="M448 491q18 0 30.5-12.5T491 448V149q0-17-12.5-29.5T448 107t-30.5 12.5T405 149v256H149q-17 0-29.5 12.5T107 448t12.5 30.5T149 491h299zm128 42q-18 0-30.5 12.5T533 576v299q0 17 12.5 29.5T576 917t30.5-12.5T619 875V619h256q17 0 29.5-12.5T917 576t-12.5-30.5T875 533H576z"/>
+			<svg viewBox="0 -960 960 960" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor">
+				<path d="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z"/>
+			</svg>
+		`;
+	},
+	iconFullscreen() {
+		return `
+			<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor">
+				<path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+			</svg>
+		`;
+	},
+	iconFullscreenExit() {
+		return `
+			<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor">
+				<path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>
 			</svg>
 		`;
 	}
@@ -89,6 +107,9 @@ export class Dialog {
 			resizeElement.className = `js-dialog_resizer dialog__resize-border dialog__resize-border--dir-${direction}`;
 			this.dialogElement.appendChild(resizeElement);
 		}
+
+		for (const eventName of ['fullscreenchange', 'webkitfullscreenchange'])
+			this.dialogElement.addEventListener(eventName, () => this.handleFullscreenChange());
 	}
 
 	isOpen() {
@@ -97,6 +118,16 @@ export class Dialog {
 
 	isCollapsed() {
 		return this.dialogElement.dataset.dialogCollapsed === "true";
+	}
+
+	canFullscreen() {
+		return isFullscreenEnabled() || isWideScreen();
+	}
+
+	isFullscreen() {
+		if (!isFullscreenEnabled())
+			return this.dialogElement.dataset.dialogFullscreen === "true";
+		return (document.fullscreenElement ?? document.webkitFullscreenElement) === this.dialogElement;
 	}
 
 	setCollapsible(flag) {
@@ -216,6 +247,7 @@ export class Dialog {
 		if (!this._triggerEvent("beforeClose"))
 			return;
 
+		this.exitFullscreen();
 		document.body.classList.remove('root--no-scroll');
 		this.backdropElement?.classList.remove('dialog-backdrop--visible');
 
@@ -243,6 +275,7 @@ export class Dialog {
 		if (!this._triggerEvent("beforeCollapse"))
 			return;
 
+		this.exitFullscreen();
 		this.dialogElement.classList.add('dialog--transition-in');
 		this.dialogElement.dataset.dialogCollapsed = "true";
 		this.stopWindowMode();
@@ -269,6 +302,45 @@ export class Dialog {
 		this._triggerEvent("expanded");
 	}
 
+	toggleFullscreen() {
+		if (this.isFullscreen()) {
+			this.exitFullscreen();
+		} else {
+			this.enterFullscreen();
+		}
+	}
+
+	enterFullscreen() {
+		if (!isFullscreenEnabled()) {
+			this.dialogElement.dataset.dialogFullscreen = "true";
+			this.handleFullscreenChange();
+		} else if (this.dialogElement.requestFullscreen) {
+			this.dialogElement.requestFullscreen();
+		} else {
+			this.dialogElement.webkitRequestFullscreen();
+		}
+	}
+
+	exitFullscreen() {
+		if (!this.isFullscreen())
+			return;
+		if (!isFullscreenEnabled()) {
+			this.dialogElement.dataset.dialogFullscreen = "false";
+			this.handleFullscreenChange();
+		} else if (document.exitFullscreen) {
+			document.exitFullscreen();
+		} else {
+			document.webkitExitFullscreen();
+		}
+	}
+
+	handleFullscreenChange() {
+		if (!this.isOpen())
+			return;
+		this.update();
+		void this.handleResize();
+	}
+
 	update() {
 		if (this.options.modal)
 			return;
@@ -277,6 +349,7 @@ export class Dialog {
 		dialogHeader.innerHTML = tpl.header({
 			title: this.options.title,
 			isCollapsed: this.isCollapsed(),
+			isFullscreen: this.isFullscreen(),
 			collapsible: this.collapsible,
 		});
 	}
@@ -425,15 +498,22 @@ export class Dialog {
 		this.dialogElement.style.setProperty('--y', Math.round(this.y) + 'px');
 	}
 
+	isWindowMode() {
+		return isWideScreen() && !this.isFullscreen();
+	}
+
 	updateMode() {
-		this.dialogElement.classList.toggle('dialog--mode-window', isWideScreen());
-		this.dialogElement.classList.toggle('dialog--mode-fullscreen', !isWideScreen());
-		document.body.classList.toggle('root--no-scroll', (this.options.modal || !isWideScreen()) && !this.isCollapsed());
+		const isWindowMode = this.isWindowMode();
+		this.dialogElement.classList.toggle('dialog--mode-window', isWindowMode);
+		this.dialogElement.classList.toggle('dialog--mode-fullscreen', !isWindowMode);
+		this.dialogElement.classList.toggle('dialog--is-fullscreen', this.isFullscreen());
+		this.dialogElement.classList.toggle('dialog--no-fullscreen', !this.canFullscreen());
+		document.body.classList.toggle('root--no-scroll', (this.options.modal || !isWindowMode) && !this.isCollapsed());
 	}
 
 	async handleResize() {
 		this.updateMode();
-		if (isWideScreen() && !this.isCollapsed() && !this.options.modal) {
+		if (this.isWindowMode() && !this.isCollapsed() && !this.options.modal) {
 			this.startWindowMode();
 		} else {
 			this.stopWindowMode();
@@ -562,6 +642,19 @@ module.on("componentpage", () => {
 			if (dialog)
 				dialog.toggle();
 		})
+		.on('click' + NS, '.js-dialog_fullscreen', function (e) {
+			e.preventDefault();
+			getNearestDialog(this).toggleFullscreen();
+		})
+		.on('dblclick' + NS, '.js-dialog_header_title', function (e) {
+			e.preventDefault();
+			const dialog = getNearestDialog(this);
+			// первый клик двойного уже разворачивает свёрнутое окно
+			if (dialog.element().classList.contains('dialog--transition-out'))
+				return;
+			if (dialog.canFullscreen())
+				dialog.toggleFullscreen();
+		})
 		.on('click' + NS, '.js-dialog_header_title', function (e) {
 			e.preventDefault();
 			const dialog = this.dataset.dialogId ? getDialogById(this.dataset.dialogId) : getNearestDialog(this);
@@ -585,6 +678,10 @@ module.on("componentpagedone", () => {
 
 	$('body').off(NS);
 });
+
+function isFullscreenEnabled() {
+	return document.fullscreenEnabled || document.webkitFullscreenEnabled;
+}
 
 function isWideScreen() {
 	return getViewportWidth() >= 600 && getViewportHeight() >= 500;
