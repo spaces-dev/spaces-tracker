@@ -6,7 +6,6 @@ $gold: #e8c15a;
 
 @include embed-sprite("ico_ny_recap") {
 	display: inline-block;
-	margin-right: $icon-right-margin;
 	@include icon-middle-align(16);
 }
 @include define-icon("ico_ny_recap", "badge_pioneer");

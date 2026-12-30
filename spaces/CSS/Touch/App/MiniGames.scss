@@ -477,6 +477,17 @@
 	}
 }
 
+.mini-games-loader {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+
+	svg {
+		animation: mini-games-selector-loader-spin 0.8s linear infinite;
+	}
+}
+
 @keyframes mini-games-selector-loader-spin {
 	from {
 		transform: rotate(0deg);

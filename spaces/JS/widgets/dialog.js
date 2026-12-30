@@ -74,6 +74,7 @@ export class Dialog {
 	w;
 	h;
 	collapsible = true;
+	restoreFullscreen = false;
 
 	constructor(dialogElement, options = {}) {
 		this.dialogElement = dialogElement;
@@ -275,6 +276,7 @@ export class Dialog {
 		if (!this._triggerEvent("beforeCollapse"))
 			return;
 
+		this.restoreFullscreen = this.isFullscreen();
 		this.exitFullscreen();
 		this.dialogElement.classList.add('dialog--transition-in');
 		this.dialogElement.dataset.dialogCollapsed = "true";
@@ -293,6 +295,10 @@ export class Dialog {
 
 		this.dialogElement.classList.add('dialog--transition-out');
 		this.dialogElement.dataset.dialogCollapsed = "false";
+		if (this.restoreFullscreen) {
+			// Окно может развернуть сама игра, а без действия пользователя браузер fullscreen не разрешает.
+			this.enterFullscreen().catch(() => {});
+		}
 		this.calcWindowSizeAndLocation();
 		await waitTransitionEnd(this.dialogElement);
 		this.dialogElement.classList.remove('dialog--transition-out');
@@ -310,12 +316,12 @@ export class Dialog {
 		}
 	}
 
-	enterFullscreen() {
+	async enterFullscreen() {
 		if (!isFullscreenEnabled()) {
 			this.dialogElement.dataset.dialogFullscreen = "true";
 			this.handleFullscreenChange();
 		} else if (this.dialogElement.requestFullscreen) {
-			this.dialogElement.requestFullscreen();
+			await this.dialogElement.requestFullscreen();
 		} else {
 			this.dialogElement.webkitRequestFullscreen();
 		}

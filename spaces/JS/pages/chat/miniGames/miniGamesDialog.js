@@ -17,6 +17,18 @@ let allowCloseDialog;
 let paymentForm;
 let loginToken;
 
+const tpl = {
+	loader() {
+		return `
+			<div class="dialog__shadow mini-games-loader">
+				<svg viewBox="0 -960 960 960" xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor">
+					<path d="M325-111.5q-73-31.5-127.5-86t-86-127.5Q80-398 80-480.5t31.5-155q31.5-72.5 86-127t127.5-86Q398-880 480-880q17 0 28.5 11.5T520-840q0 17-11.5 28.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160q133 0 226.5-93.5T800-480q0-17 11.5-28.5T840-520q17 0 28.5 11.5T880-480q0 82-31.5 155t-86 127.5q-54.5 54.5-127 86T480.5-80Q398-80 325-111.5Z"/>
+				</svg>
+			</div>
+		`;
+	}
+};
+
 module.on("componentpage", async () => {
 	const main = $('#main');
 	if (hasForeignChallengeLink(main[0]))
@@ -163,6 +175,18 @@ const port = useIframePort((payload) => {
 			break;
 		}
 
+		case "COLOR_BY_NUMBER_RESULT_SHARE": {
+			port.send({
+				type: 'COLOR_BY_NUMBER_RESULT_SHARE_ACK',
+				requestId: payload.requestId,
+			});
+			shareColoring(payload);
+			break;
+		}
+
+		case "COLOR_BY_NUMBER_RESULT_READY":
+			break;
+
 		case "WEBVIEW_GAME_PREVIEW": {
 			// Что-то для android
 			break;
@@ -180,6 +204,33 @@ const port = useIframePort((payload) => {
 		}
 	}
 });
+
+async function shareColoring(payload) {
+	const loader = $(tpl.loader()).appendTo(miniGamesDialog.content());
+	const response = await Spaces.asyncApi("app.miniGames.shareColoring", {
+		CK: null,
+		shareToken: payload.actions.paint.message.shareToken,
+	}, { requestId: "mini_games_share_coloring" });
+	loader.remove();
+	if (!response)
+		return;
+	if (response.code != 0) {
+		showToast({
+			severity: "error",
+			text: Spaces.apiError(response),
+		});
+		return;
+	}
+
+	const url = new URL(response.url, location.origin);
+	// l10n context="coloring-share-text"
+	url.searchParams.set("text", L("Моя раскраска. <link>Раскрасить такую же</link>", {
+		link: (content) => `[url=${payload.shareUrl}]${content}[/url]`
+	}));
+	miniGamesDialog?.collapse();
+	if (!pageLoader.loadPage({ url: url.toString() }))
+		location.href = url.toString();
+}
 
 async function requestActivityStart(start) {
 	const widget = document.getElementById('mini_games_dialog');
@@ -366,7 +417,7 @@ function handleInviteCode() {
 			gameName: currentURL.searchParams.get("mini_game"),
 			context: 'spaces',
 		};
-		for (const [key, value] of currentURL.searchParams) {
+		for (const [key, value] of [...currentURL.searchParams]) {
 			if (!key.startsWith('mini_game_'))
 				continue;
 			payload[snakeToCamelCase(key.replace(/^mini_game_/, ''))] = value;

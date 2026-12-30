@@ -267,7 +267,7 @@ module.on('componentpage', () => {
 	}, { persistOnRequest: true });
 
 	// из письма и из пуша карточки открываем сразу: иначе на десктопе остаётся лишний клик по плашке
-	if (dialogElement.dataset.autoOpen && pageLoader.isJSC() !== 'year_recap' && !dialog.isOpen())
+	if (dialogElement.dataset.autoRun && pageLoader.isJSC() !== 'year_recap' && !dialog.isOpen())
 		dialog.open({}, dialogElement);
 
 	return () => {
