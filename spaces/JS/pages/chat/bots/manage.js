@@ -1,4 +1,5 @@
 import module from 'module';
+import page_loader from '../../../ajaxify';
 import $ from '../../../jquery';
 import Spaces from '../../../spacesLib';
 import { runLinkAction, runToggleAction } from './action';
@@ -24,5 +25,12 @@ module.on('componentpage', () => {
 				Rid: this.dataset.roomId,
 				Bot_id: this.dataset.botId,
 			});
+		})
+		.on('switchToggle', '[data-action="ai_bot_character"]', async function (e) {
+			const error = await runToggleAction(e, 'chat.aiBots.setCharacterEnabled', {
+				Bot_id: this.dataset.botId,
+			});
+			if (!error && this.isConnected)
+				page_loader.reload();
 		});
 });

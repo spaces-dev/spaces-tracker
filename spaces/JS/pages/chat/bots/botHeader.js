@@ -1,7 +1,6 @@
 import module from 'module';
 import $ from '../../../jquery';
 import Spaces from '../../../spacesLib';
-import { initCortexGrid } from './cortexGrid';
 
 async function loadMood(header) {
 	if (header.dataset.requested)
@@ -12,12 +11,11 @@ async function loadMood(header) {
 		Rid: header.dataset.roomId,
 		Bot_user_id: header.dataset.botUserId,
 	});
-	if (response.code != 0) {
+	if (response.code != 0 || !response.widget) {
 		mood.remove();
 		return;
 	}
 	mood.innerHTML = response.widget;
-	initCortexGrid(mood.querySelector('.js-bot_cortex_grid'));
 }
 
 module.on('componentpage', () => {

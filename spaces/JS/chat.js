@@ -441,7 +441,7 @@ var Chat = {
 					if (pgn.length && pgn.data('page') > 1) {
 						Chat.getMessages($.extend(self.getApiExtra(), {Op: 0}));
 					} else if (msg.hasClass('js-bot_status')) {
-						// Ответ бота, пришедший следом, встанет на место статуса без сдвига ленты.
+						// Ответ чатла, пришедший следом, встанет на место статуса без сдвига ленты.
 						setTimeout(() => msg.remove(), 1000);
 					} else {
 						msg.remove();

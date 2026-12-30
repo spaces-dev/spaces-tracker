@@ -1,4 +1,5 @@
 import module from 'module';
+import { loadScript } from 'loader';
 import $ from '../../../jquery';
 
 const TEMPERAMENTS = ['Sanguine', 'Choleric', 'Melancholic', 'Phlegmatic'];
@@ -17,6 +18,12 @@ function updateBar() {
 	document.querySelectorAll('.js-bot_dna_segment').forEach((segment) => {
 		segment.style.width = `${getField(segment.dataset.name).value}%`;
 	});
+}
+
+function updatePortrait() {
+	const portrait = document.getElementById('bot_dna_portrait');
+	for (const name of TEMPERAMENTS)
+		portrait.setAttribute(name.toLowerCase(), getField(name).value);
 }
 
 function balanceTemperaments(changedName) {
@@ -56,11 +63,16 @@ module.on('componentpage', () => {
 			return;
 		balanceTemperaments(e.target.name);
 		updateBar();
+		updatePortrait();
 	});
 	$('#main').action('ai_bot_dna_shuffle', (e) => {
 		e.preventDefault();
 		shuffle();
 		updateBar();
+		updatePortrait();
 	});
 	updateBar();
+	updatePortrait();
+	if (!customElements.get('chatl-preview'))
+		loadScript(document.getElementById('bot_dna_portrait').dataset.scriptUrl);
 });

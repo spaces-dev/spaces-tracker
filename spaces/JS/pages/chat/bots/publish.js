@@ -6,7 +6,7 @@ module.on('componentpage', () => {
 	$('#main').action('bot_publish', async function (e) {
 		e.preventDefault();
 		const button = this;
-		// FIXME: LikeSpace не засчитывает ответ в игре без упоминания бота или ответа на его сообщение.
+		// FIXME: LikeSpace не засчитывает ответ в игре без упоминания чатла или ответа на его сообщение.
 		if (button.dataset.actionId === 'game_move:answer') {
 			document.getElementById(`msg${button.dataset.msgId}`).querySelector('.js-personal_answer').click();
 			return;

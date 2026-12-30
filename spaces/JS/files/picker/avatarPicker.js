@@ -66,7 +66,7 @@ const AVATAR_CONFIG = {
 		}
 	},
 
-	// Аватарка AI-бота
+	// Аватарка чатла
 	[Spaces.TYPES.AI_BOT]: {
 		api: {
 			edit: "chat.aiBots.avatarEdit",
